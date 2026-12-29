@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SupplyChainAI | Withdrawal benchmark</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#091214;color:#eaf2ef;font:15px/1.5 "Segoe UI",sans-serif;color-scheme:dark}
+header,main{max-width:1280px;margin:auto;padding:18px clamp(16px,4vw,44px)}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;border-bottom:1px solid #2a3b3b}
+header strong{font-size:20px}a{color:#7af6bd;text-underline-offset:3px}
+h1{font-size:clamp(29px,5vw,49px);line-height:1.13;letter-spacing:-.04em;margin:9px 0}
+h2{font-size:21px;margin:0 0 9px}h3{margin:15px 0 6px;font-size:17px}
+p{margin:0 0 10px}.muted,small{color:#a8bbb7}
+section{border:1px solid #2a3b3b;background:#101d20;border-radius:12px;margin:16px 0;padding:18px}
+select,button{font:inherit;padding:8px 12px;border:1px solid #405855;border-radius:6px}
+select{background:#091514;color:#eaf2ef;max-width:100%}
+button{background:#7af6bd;color:#0a2318;cursor:pointer;font-weight:650}button:disabled{opacity:.65}
+.toolbar{display:flex;align-items:end;flex-wrap:wrap;gap:10px 18px;margin:16px 0}
+.toolbar label{display:grid;gap:5px}.toolbar small{align-self:center}
+.cards,.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:14px 0}
+.card,figure{margin:0;padding:13px 15px;border:1px solid #324642;border-radius:9px;background:#0d191b}
+.card strong{display:block;font-size:24px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+figcaption{font-weight:650;margin-bottom:5px}figure p{font-size:13px}
+.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.swatch::before{content:"";display:inline-block;width:13px;height:8px;margin-right:6px;background:var(--color);border-radius:2px}
+.fixed{--color:#8ab6d6}.negotiation{--color:#7af6bd}.tuned{--color:#deb393}
+.bar{display:grid;grid-template-columns:6.5rem minmax(35px,1fr) minmax(48px,auto);gap:7px;align-items:center;margin:7px 0;font-size:12px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.track{height:9px;background:#253734;border-radius:6px;overflow:hidden}.track i{height:100%;display:block;background:var(--color)}
+.scroll{overflow-x:auto}
+table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 11px;border-bottom:1px solid #2a3b3b;vertical-align:top}
+thead th{font-size:13px;color:#a8bbb7}tbody th{font-weight:560}
+.data th,.data td{white-space:nowrap}
+.row-name{margin:14px 0 2px;color:#a8bbb7;font-size:13px}
+details{margin-top:18px}summary{cursor:pointer;color:#7af6bd}
+@media(max-width:600px){section{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:10px}}
+</style>
+</head>
+<body>
+<header><strong>SupplyChainAI</strong><a href="index.html">Back to agent workspaces</a></header>
+<main>
+  <h1>Supplier withdrawal benchmark</h1>
+  <p class="muted">Both policies start with the same accepted incumbent bid, inventory, order and delivery promise. The incumbent withdraws one simulated hour later.</p>
+  <div class="toolbar">
+    <label>Matched scenarios<select id="scenario"><option value="">All scenarios</option></select></label>
+    <button id="export">Export all trials</button>
+    <small id="sample"></small>
+  </div>
+  <div class="cards" id="headline" aria-live="polite"></div>
+  <section aria-labelledby="comparison">
+    <h2 id="comparison">Fixed sourcing vs. negotiation</h2>
+    <p class="muted">Fixed sourcing waits for a fresh bid from the incumbent. Negotiation can use any eligible supplier. Both use a two-hour bid window and a twelve-hour timeout.</p>
+    <div id="comparison-charts" class="charts"></div>
+    <div id="results"></div>
+  </section>
+  <section aria-labelledby="times">
+    <h2 id="times">Recovery time by scenario</h2>
+    <p class="muted">Minutes from withdrawal to commitment. Medians use successful recoveries. Timeouts are shown with their count.</p>
+    <p id="paired-recovery"></p>
+    <div class="legend"><span class="swatch fixed">Fixed sourcing</span><span class="swatch negotiation">Negotiation</span></div>
+    <div class="charts" id="by-scenario"></div>
+  </section>
+  <section aria-labelledby="case-heading">
+    <h2 id="case-heading">Inspect a matched order</h2>
+    <div class="toolbar"><label>Order case<select id="case"></select></label></div>
+    <div id="audit"></div>
+  </section>
+  <section aria-labelledby="holdout-heading">
+    <h2 id="holdout-heading">Tuning on unseen demand</h2>
+    <p class="muted">Four settings are compared on 36 development cases. Selection prefers more fully delivered orders, then more on-time orders, fewer stockout hours, and lower route cost. The locked setting is evaluated on 60 separate cases.</p>
+    <div id="training"></div>
+    <div id="tuning-charts" class="charts"></div>
+    <div id="tuning"></div>
+  </section>
+  <section aria-labelledby="checks-heading">
+    <h2 id="checks-heading">Timeout and duplicate-bid checks</h2>
+    <div id="checks"></div>
+    <h3>Processing load</h3>
+    <p class="muted">Replay the same order with 10 and 250 independent trials, then repeat with a new SKU and fourth supplier. Browser processing measurements exclude modeled waiting.</p>
+    <button id="measure">Measure throughput</button>
+    <div id="load" aria-live="polite"></div>
+    <details><summary>How the trials are measured</summary>
+      <p>Each case is one all-or-nothing order. Work reroutes only after the original material commitment is released. At timeout, held finished stock returns to the warehouse. No cancellation fee is charged. The reopened incumbent can bid only if its restored availability falls in an open bid window.</p>
+      <p>The original due time is the incumbent route ETA. Revised delivery adds the one-hour pre-withdrawal interval, recovery wait and replacement lead time. Receipts are observed over 240 simulated hours. Stockout hours are hourly shelf balances at zero after demand. Average stock is the mean of those balances, and lost sales count demand that the shelf cannot serve.</p>
+      <p>Development seed 211, holdout seed 487. Each policy sees the same seeded demand sequence in a pair. Costs are modeled USD. Recovery timing uses simulated minutes. The order workspace records its own live browser seconds.</p>
+    </details>
+  </section>
+</main>
+<script src="route-ranking.js"></script>
+<script src="withdrawal-benchmark.js"></script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const B = WithdrawalBenchmark;
+const experiment = B.evaluate();
+const scenarioName = id => B.scenarios.find(s => s.id === id)?.name || id;
+const fmt = new Intl.NumberFormat("en-US", {maximumFractionDigits: 2});
+const usd = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"});
+const n = x => x == null ? "—" : fmt.format(x);
+const money = x => x == null ? "—" : usd.format(x / 100);
+const pct = (count, total) => n(100 * count / total) + "%";
+const hours = minutes => minutes == null ? "—" : n(minutes / 60) + " h";
+const milliseconds = value => value < .0005 ? "< timer resolution" : value.toFixed(3);
+const esc = x => String(x).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const labels = {fixed: "Fixed sourcing", negotiation: "Negotiation", tuned: "Tuned negotiation"};
+const table = (head, rows, data = true) => '<div class="scroll"><table'+(data?' class="data"':'')+'><thead><tr>'+
+  head.map(value => '<th scope="col">'+esc(value)+'</th>').join("")+'</tr></thead><tbody>'+
+  rows.map(([label,...cells]) => '<tr><th scope="row">'+esc(label)+'</th>'+cells.map(value=>'<td>'+esc(value)+'</td>').join("")+'</tr>').join("")+
+  '</tbody></table></div>';
+
+function bars(title, note, series, max = Math.max(...series.map(row => row.value ?? 0))) {
+  return '<figure><figcaption>'+esc(title)+'</figcaption><p class="muted">'+esc(note)+'</p>'+
+    series.map(row=>'<div class="bar '+row.kind+'"><span>'+esc(row.label || labels[row.kind])+'</span>'+
+      '<span class="track" aria-hidden="true"><i style="width:'+100*(row.value??0)/(max||1)+'%"></i></span>'+
+      '<span>'+esc(row.display)+'</span></div>').join("")+'</figure>';
+}
+function pair(a,b,kind="negotiation") {
+  return [["fixed",a],[kind,b]];
+}
+function chartSeries(groups, field, format=n) {
+  return groups.map(([kind, summary]) => ({kind,value:summary[field],display:format(summary[field])}));
+}
+const summary = (kind, scenario="") => B.summarize(experiment.rows.filter(row => row.series===kind&&(!scenario||row.scenario===scenario)));
+const fields = [
+  ["Units received / requested", s => n(s.received)+" / "+n(s.requested)+" ("+pct(s.received,s.requested)+")"],
+  ["Full on-time orders / due",s => s.fullOnTime+" / "+s.count+" ("+pct(s.fullOnTime,s.count)+")"],
+  ["Orders late / unfilled",s => s.lateOrders+" / "+s.unfilledOrders],
+  ["Late units / unfilled units",s => n(s.late)+" / "+n(s.unfilled)],
+  ["Recovered / timed out",s => s.recovered+" / "+s.timedOut],
+  ["Median recovery (minutes)",s => n(s.recoveryMedian)+" (n="+s.recovered+")"],
+  ["Median order lead time (hours)",s => n(s.leadMedian)+" (n="+s.filled+")"],
+  ["Procurement / shipping",s => money(s.procurement)+" / "+money(s.shipping)],
+  ["Total route spend",s => money(s.totalCost)],
+  ["Procurement per received unit",s => money(s.costPerUnit)],
+  ["Procurement + shipping per fulfilled order",s => money(s.spendPerFilled)],
+  ["Mean stockout hours / case",s => n(s.stockout)],
+  ["Mean shelf inventory (units)",s => n(s.averageInventory)],
+  ["Lost shelf demand (units)",s => n(s.lost)],
+  ["Valid supplier bids / order",s => n(s.quotesPerOrder)],
+];
+
+function render() {
+  const tag = el("scenario").value;
+  const fixed = summary("fixed",tag), negotiated = summary("negotiation",tag), groups = pair(fixed,negotiated);
+  el("sample").textContent = fixed.count+" matched holdout cases · "+fixed.requested+" units per policy";
+  el("headline").innerHTML = [
+    ["Units filled by negotiation",pct(negotiated.received,negotiated.requested),pct(fixed.received,fixed.requested)+" fixed sourcing"],
+    ["Negotiation recovery median",negotiated.recoveryMedian==null?"—":n(negotiated.recoveryMedian)+" min",negotiated.recovered+" successful recoveries"],
+    ["Full on-time orders",negotiated.fullOnTime+" / "+negotiated.count,fixed.fullOnTime+" fixed sourcing"],
+    ["Negotiation stockout hours",n(negotiated.stockout),n(fixed.stockout)+" fixed sourcing per case"],
+  ].map(([label,value,note])=>'<div class="card"><small>'+label+'</small><strong>'+value+'</strong><small>'+note+'</small></div>').join("");
+  const outcomes = groups.flatMap(([kind,s])=>[
+    {kind,label:(kind==="fixed"?"Fixed":"Negotiation")+" on time",value:s.onTime,display:n(s.onTime)},
+    {kind,label:(kind==="fixed"?"Fixed":"Negotiation")+" late",value:s.late,display:n(s.late)},
+    {kind,label:(kind==="fixed"?"Fixed":"Negotiation")+" unfilled",value:s.unfilled,display:n(s.unfilled)},
+  ]);
+  el("comparison-charts").innerHTML = bars("Order outcome","Units on time, late and unfilled",outcomes,fixed.requested)+
+    bars("Time to recover","Successful awards, median simulated minutes",chartSeries(groups,"recoveryMedian"),B.cutoff)+
+    bars("Cost per fulfilled order","Procurement and shipping, USD",chartSeries(groups,"spendPerFilled",money))+
+    bars("Stockout exposure","Mean shelf stockout hours per 240-hour case",chartSeries(groups,"stockout"),B.horizon)+
+    bars("Fulfillment lead time","Median hours from original award to delivery",chartSeries(groups,"leadMedian"))+
+    bars("Shelf inventory","Mean units per 240-hour case",chartSeries(groups,"averageInventory"));
+  el("results").innerHTML = table(["Metric","Fixed sourcing","Negotiation"],fields.map(([label,value])=>[label,value(fixed),value(negotiated)]));
+  const successes = kind=>experiment.rows.filter(row=>row.series===kind&&row.recovery!=null&&(!tag||row.scenario===tag));
+  const fixedSuccess = successes("fixed"), negotiatedSuccess = successes("negotiation");
+  const sharedFixed = fixedSuccess.filter(row=>negotiatedSuccess.some(other=>row.id===other.id));
+  const ids = new Set(sharedFixed.map(row=>row.id));
+  el("paired-recovery").textContent = ids.size ?
+    "Across the "+ids.size+" cases recovered by both policies, the medians were "+
+    n(B.summarize(sharedFixed).recoveryMedian)+" minutes for fixed sourcing and "+
+    n(B.summarize(negotiatedSuccess.filter(row=>ids.has(row.id))).recoveryMedian)+" minutes for negotiation." :
+    "This selection has no case recovered by both policies.";
+  el("by-scenario").innerHTML = B.scenarios.filter(s=>!tag||s.id===tag).map(s=>
+    bars(s.name,"Median minutes · recovered cases",pair(summary("fixed",s.id),summary("negotiation",s.id)).map(([kind,m])=>({
+      kind,value:m.recoveryMedian,display:(m.recoveryMedian==null?"—":n(m.recoveryMedian)+" min")+" · "+m.recovered+"/"+m.count
+    })),B.cutoff)).join("");
+  const cases = experiment.rows.filter(row=>row.series==="fixed"&&(!tag||row.scenario===tag));
+  el("case").innerHTML = cases.map(row=>'<option value="'+esc(row.id)+'">'+esc(scenarioName(row.scenario)+" · "+row.id.split("-").at(-1)+" · "+row.sku)+'</option>').join("");
+  audit();
+}
+
+function audit() {
+  const [fixed,negotiated] = experiment.rows.filter(row=>row.id===el("case").value&&row.series!=="tuned");
+  el("audit").innerHTML = '<p>'+esc(scenarioName(fixed.scenario))+' · '+fixed.requested+' requested units · '+
+    fixed.openingShelf+' on shelf · '+fixed.openingWarehouse+' finished units held · original due '+hours(fixed.due)+'</p>'+
+    table(["Measure","Fixed sourcing","Negotiation"],[
+      ["Result",fixed.status,negotiated.status],
+      ["Initial incumbent material commitment released",fixed.released,negotiated.released],
+      ["Incumbent free capacity before → after release",fixed.originalFree+" → "+fixed.releasedFree,negotiated.originalFree+" → "+negotiated.releasedFree],
+      ["Replacement commitment",fixed.commitments||"—",negotiated.commitments||"—"],
+      ["Largest material quote pool / required units",fixed.peakQuotedUnits+" / "+fixed.released,negotiated.peakQuotedUnits+" / "+negotiated.released],
+      ["Finished stock returned after timeout",fixed.releasedWarehouse,negotiated.releasedWarehouse],
+      ["Replacement route",fixed.route||"—",negotiated.route||"—"],
+      ["Recovery (minutes)",n(fixed.recovery),n(negotiated.recovery)],
+      ["Dispatch / delivery",hours(fixed.dispatch)+" / "+hours(fixed.arrival),hours(negotiated.dispatch)+" / "+hours(negotiated.arrival)],
+      ["On time / late / unfilled",[fixed.onTime,fixed.late,fixed.unfilled].join(" / "),[negotiated.onTime,negotiated.late,negotiated.unfilled].join(" / ")],
+      ["Stockout hours",fixed.stockout,negotiated.stockout],
+      ["Procurement / shipping",money(fixed.procurement)+" / "+money(fixed.shipping),money(negotiated.procurement)+" / "+money(negotiated.shipping)],
+    ],false)+'<details><summary>Shared supplier terms</summary><p>'+esc(fixed.supplierTerms)+'</p></details>';
+}
+
+const development = experiment.tuned;
+el("training").innerHTML = table(["Development setting","Window (minutes)","Cost / time / reliability","Filled","On time","Stockout hours / case","Total route spend"],
+  development.map(({setting,summary:s})=>[setting.name+(setting===experiment.winner?" · Selected":""),setting.window,
+    Object.values(setting.weights).join(" / "),s.filled,s.fullOnTime,n(s.stockout),money(s.totalCost)]));
+const base = summary("negotiation"), tuned = summary("tuned");
+const tuneGroups = [["negotiation",base],["tuned",tuned]];
+el("tuning-charts").innerHTML = bars("Stockout hours","Mean hours per matched holdout case",chartSeries(tuneGroups,"stockout"),B.horizon)+
+  bars("Average shelf inventory","Mean units over the holdout horizon",chartSeries(tuneGroups,"averageInventory"))+
+  bars("Spend per fulfilled order","Procurement and shipping, USD",chartSeries(tuneGroups,"spendPerFilled",money));
+el("tuning").innerHTML = table(["Holdout metric","Baseline","Selected","Change"],[
+  ["Fully delivered orders",base.filled,tuned.filled,n(tuned.filled-base.filled)],
+  ["Full on-time orders",base.fullOnTime,tuned.fullOnTime,n(tuned.fullOnTime-base.fullOnTime)],
+  ["Mean stockout hours / case",n(base.stockout),n(tuned.stockout),n(tuned.stockout-base.stockout)],
+  ["Mean shelf inventory (units)",n(base.averageInventory),n(tuned.averageInventory),n(tuned.averageInventory-base.averageInventory)],
+  ["Procurement + shipping / fulfilled order",money(base.spendPerFilled),money(tuned.spendPerFilled),money(tuned.spendPerFilled-base.spendPerFilled)],
+  ["Median recovery (minutes)",n(base.recoveryMedian),n(tuned.recoveryMedian),n(tuned.recoveryMedian-base.recoveryMedian)],
+]);
+
+const noBids = experiment.rows.filter(row=>row.scenario==="empty"&&row.series==="negotiation");
+const duplicate = experiment.rows.filter(row=>row.scenario==="duplicate"&&row.series==="negotiation");
+const duplicateMetrics = B.summarize(duplicate);
+el("checks").innerHTML = table(["Injected condition","Observed result"],[
+  ["No feasible bid",noBids.filter(row=>row.status==="Timed out").length+"/"+noBids.length+" orders timed out after "+B.cutoff+" minutes. "+
+    n(noBids.reduce((sum,row)=>sum+row.releasedWarehouse,0))+" finished units released. "+n(B.summarize(noBids).unfilled)+" units unfilled."],
+  ["Delayed and repeated quotes",duplicateMetrics.staleQuotes+" obsolete round bids rejected, "+duplicateMetrics.duplicateQuotes+
+    " repeated bids rejected, "+duplicateMetrics.duplicateCommitments+" duplicate commitments."],
+  ["Slow responses",summary("negotiation","slow").lateQuotes+" bids missed the two-hour window."],
+  ["Inventory bounds",experiment.rows.filter(row=>row.negativeInventory).length+" cases with negative supplier inventory."],
+],false);
+
+for(const s of B.scenarios)el("scenario").add(new Option(s.name,s.id));
+el("scenario").addEventListener("change",render);
+el("case").addEventListener("change",audit);
+el("export").addEventListener("click",()=>{
+  const url = URL.createObjectURL(new Blob([B.csv(experiment)],{type:"text/csv;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href=url;link.download="withdrawal-trials.csv";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+el("measure").addEventListener("click",()=>{
+  el("measure").disabled=true;
+  el("load").textContent="Measuring…";
+  requestAnimationFrame(()=>setTimeout(()=>{
+    el("load").innerHTML=table(["SKU","Suppliers","Orders","Median processing / trial (ms)","Median processing / round (ms)","Orders / processing second","Bids / order"],
+      B.benchmark().map(r=>[r.sku,r.suppliers,r.count,milliseconds(r.median),milliseconds(r.perRound),n(r.perSecond),n(r.bids)]));
+    el("measure").disabled=false;
+  },0));
+});
+render();
+</script>
+</body>
+</html>

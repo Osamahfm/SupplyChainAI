@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupplyChainAI | Replenishment planning</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091214;color:#eaf2ef;font:15px/1.55 "Segoe UI",sans-serif;color-scheme:dark}
+main,header{max-width:1120px;margin:auto;padding:18px clamp(16px,4vw,44px)}header{border-bottom:1px solid #30413f}a{color:#7af6bd}
+h1{font-size:clamp(28px,5vw,45px);line-height:1.15;margin:10px 0}h2{font-size:20px;margin:0 0 10px}p{margin:5px 0 12px}
+section{background:#101d20;border:1px solid #2a3b3b;border-radius:12px;padding:18px;margin:16px 0}
+.controls,.actions{display:flex;align-items:end;gap:12px 17px;flex-wrap:wrap;margin:14px 0}label{display:grid;gap:4px}
+input,select,textarea,button{font:inherit;padding:8px 10px;background:#091514;color:#eaf2ef;border:1px solid #405955;border-radius:6px;max-width:100%}
+input[type=number]{width:105px}textarea{display:block;width:100%;min-height:100px}button{background:#7af6bd;color:#0d2419;font-weight:650;cursor:pointer}button:disabled{opacity:.55}
+.muted,small{color:#a8bbb7}.risk,#status:not(:empty){color:#ffc398}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:8px 11px;border-bottom:1px solid #30413f;white-space:nowrap}
+.outcome{border-left:3px solid #7af6bd;padding-left:12px}.bars{min-width:130px;display:grid;gap:3px}.bars i{height:5px;border-radius:3px;display:block}
+.demand{background:#7af6bd}.supply{background:#8ab6d6}.legend{display:flex;flex-wrap:wrap;gap:15px;font-size:13px}.legend b:before{content:"";display:inline-block;background:var(--color);width:12px;height:5px;margin-right:6px}
+</style>
+</head>
+<body>
+<header><a href="index.html#coordinator">Back to operations</a></header>
+<main>
+<h1>Replenishment planning</h1>
+<p class="muted">Forecast from recorded daily demand and scheduled receipts. Dates use UTC.</p>
+<form id="plan">
+<section>
+<h2>Planning inputs</h2>
+<div class="controls">
+<label>Retailer<input id="customer" required maxlength="100" value="Retailer A"></label>
+<label>Product<select id="sku" required></select></label>
+<label>Opening shelf stock<input id="stock" type="number" min="0" max="1000000" required></label>
+<label>Lead time (days)<input id="lead" type="number" min="1" max="30" value="3" required></label>
+<label>Demand assumption<select id="scenario"><option value="1">Baseline</option><option value="1.6">60% increase</option></select></label>
+</div>
+<button type="submit">Calculate replenishment</button>
+<p id="status" role="status"></p>
+</section>
+</form>
+<section>
+<h2>Daily demand observations</h2>
+<label for="history">Date and quantity, one observation per line</label>
+<textarea id="history" placeholder="YYYY-MM-DD, units"></textarea>
+<p class="muted">Use at least 14 consecutive completed dates ending yesterday. Enter zero for a day with zero demand. Use demand including unmet requests when available.</p>
+<button id="save" type="button">Save observations</button>
+</section>
+<section id="results" hidden>
+<h2>Projected demand and available supply</h2>
+<p class="outcome" id="recommendation"></p>
+<div class="actions"><button id="order" type="button">Create replenishment order</button><a id="created" hidden>Open saved order</a></div>
+<p class="muted">Incoming units use outstanding order estimates on the ledger. Check any existing order with a pending or overdue promise before committing additional stock.</p>
+<p class="legend"><b style="--color:#7af6bd">Demand forecast</b><b style="--color:#8ab6d6">Expected receipts</b></p>
+<div class="scroll"><table><thead><tr><th scope="col">Date</th><th scope="col">Demand</th><th scope="col">Receipts</th><th scope="col">Projected balance</th><th scope="col">Units per day</th></tr></thead><tbody id="projection"></tbody></table></div>
+</section>
+</main>
+<script src="forecasting.js"></script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+let planned=null, requestToken=null;
+async function api(path,data) {
+  const options=data?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}:{};
+  const response=await fetch(path,options), result=await response.json();
+  if(!response.ok)throw Error(result.error||"Request failed.");
+  return result;
+}
+const product=()=>el("sku").value;
+const customer=()=>el("customer").value.trim();
+const status=message=>el("status").textContent=message;
+function invalidate() {
+  planned=null;
+  el("results").hidden=true;
+  el("order").disabled=true;
+  el("created").hidden=true;
+}
+for(const id of ["customer","sku","stock","lead","scenario"])el(id).addEventListener("input",invalidate);
+api("/api/state").then(({products})=>{
+  for(const row of products)el("sku").add(new Option(row.name+" · "+row.sku,row.sku));
+  if(!products.length)status("Register a product in Inventory first.");
+}).catch(()=>status("Start the operations server with Launch.cmd."));
+el("save").onclick=async()=>{
+  if(!product()||!customer()){status("Choose a product and enter a retailer.");return;}
+  const rows=el("history").value.trim().split(/\r?\n/).map(line=>{
+    const [day,quantity]=line.split(",").map(cell=>cell.trim());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day||"")||!/^\d+$/.test(quantity||"")) return null;
+    return {day,quantity:Number(quantity)};
+  });
+  if(rows.includes(null)){status("Use YYYY-MM-DD,units on each line.");return;}
+  invalidate();
+  try{
+    const result=await api("/api/commands",{action:"demand_history",sku:product(),customer:customer(),rows,request_id:crypto.randomUUID()});
+    status(result.saved+" daily observations saved.");
+  }catch(error){status(error.message);}
+};
+el("plan").onsubmit=async event=>{
+  event.preventDefault();
+  invalidate();
+  if(!product()||!customer()){status("Choose a product and enter a retailer.");return;}
+  const input={sku:product(),customer:customer(),opening:el("stock").valueAsNumber,lead:el("lead").valueAsNumber,scenario:Number(el("scenario").value)};
+  const signature=JSON.stringify(input);
+  const asOf=today();
+  try{
+    const query=new URLSearchParams({sku:input.sku,customer:input.customer});
+    const [history,state]=await Promise.all([api("/api/demand?"+query),api("/api/state")]);
+    if(signature!==JSON.stringify({sku:product(),customer:customer(),opening:el("stock").valueAsNumber,lead:el("lead").valueAsNumber,scenario:Number(el("scenario").value)})) return;
+    const matching=state.orders.filter(order=>order.sku===input.sku&&order.customer.toLowerCase()===input.customer.toLowerCase()&&order.supervised&&
+      !["Delivered","Unfulfilled"].includes(order.stage));
+    const eligible=matching.filter(order=>!order.hold&&order.current_due&&order.current_due>=new Date().toISOString());
+    const receipts=eligible.map(order=>({day:order.current_due.slice(0,10),quantity:order.qty}));
+    const forecast=SupplyForecast.operations(history.rows,receipts,asOf,input.opening,input.lead,input.scenario);
+    if(!forecast.days.length){status("Only "+forecast.sample+" consecutive completed observations are available. Enter at least 14 ending yesterday.");return;}
+    status(matching.length!==eligible.length?"There are held, overdue or unpromised orders for this product. Review them before creating another order.":"");
+    el("results").hidden=false;
+    const release=forecast.release&&forecast.release<asOf?asOf:forecast.release;
+    el("recommendation").textContent=forecast.quantity?
+      "Plan "+forecast.quantity+" units. First shortage "+forecast.due+". "+(forecast.release<asOf?
+      "The modeled release date has passed. Recheck lead time and availability.":"Release by "+forecast.release+".")+" Observations: "+forecast.sample+".":
+      "Projected coverage meets demand through "+forecast.days.at(-1).day+". Observations: "+forecast.sample+".";
+    const maximum=Math.max(1,...forecast.days.flatMap(row=>[row.demand,row.inbound]));
+    el("projection").innerHTML=forecast.days.map(row=>'<tr><th scope="row">'+row.day+'</th><td>'+row.demand.toFixed(1)+'</td><td>'+row.inbound+
+      '</td><td class="'+(row.balance<0?'risk':'')+'">'+row.balance.toFixed(1)+'</td><td><div class="bars" aria-hidden="true">'+
+      '<i class="demand" style="width:'+100*row.demand/maximum+'%"></i><i class="supply" style="width:'+100*row.inbound/maximum+'%"></i></div></td></tr>').join("");
+    if(forecast.quantity>0&&forecast.quantity<=1000000){
+      planned={action:"order",sku:input.sku,customer:input.customer,quantity:forecast.quantity,release_on:release,autonomous:true,supervised:true};
+      el("order").disabled=false;
+    }
+  }catch(error){status(error.message);}
+};
+el("order").onclick=async()=>{
+  if(!planned)return;
+  const payload=JSON.stringify(planned);
+  if(requestToken?.payload!==payload)requestToken={payload,id:crypto.randomUUID()};
+  el("order").disabled=true;
+  try{
+    const saved=await api("/api/commands",{...planned,request_id:requestToken.id});
+    el("created").href="index.html#orders/"+encodeURIComponent(saved.order);
+    el("created").hidden=false;
+    planned=null;
+    requestToken=null;
+  }catch(error){status(error.message);el("order").disabled=false;}
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081315"><title>SupplyChainAI | Agent workspaces</title><style>*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;color:#eaf2ef;background:#091214;font:15px/1.5 "DM Sans","Segoe UI",Arial,sans-serif;--mint:#7af6bd;--line:#2a3b3b;--muted:#a4b5b4;--mono:"IBM Plex Mono",Consolas,monospace}button,input,select,textarea{font:inherit}button,a,input,select,textarea{touch-action:manipulation}a{color:inherit;text-decoration:none}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:2px solid #a8ffd0;outline-offset:4px}.shell{display:grid;grid-template-columns:208px minmax(0,1fr);min-height:100vh}aside{background:#0c1719;border-right:1px solid var(--line);height:100vh;position:sticky;top:0;display:flex;flex-direction:column;padding:30px 15px}.brand{display:flex;align-items:center;gap:11px;padding:0 5px 46px;font-weight:700;font-size:21px;letter-spacing:-1.2px}.brand b span{color:var(--mint)}.mark{position:relative;display:block;width:29px;height:32px;flex:none}.mark i{position:absolute;left:2px;width:24px;height:16px;background:var(--mint);clip-path:polygon(0 0,50% 48%,100% 0,100% 38%,50% 88%,0 38%)}.mark i:nth-child(1){top:0}.mark i:nth-child(2){top:7px;opacity:.78}.mark i:nth-child(3){top:14px;opacity:.48}nav{display:grid;gap:6px}nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;color:#b0bdbd;border:1px solid transparent;border-radius:8px;font-size:14px;font-weight:550}nav a i{font:20px/1 var(--mono);width:18px;text-align:center}nav a:hover,.link:hover{color:#fff}nav a.active{color:var(--mint);background:#18322c;border-color:#294b3d}.side-foot{display:flex;align-items:center;gap:11px;margin-top:auto;padding:20px 4px 0;border-top:1px solid var(--line)}.side-foot b,.side-foot small{display:block;font-size:12px}.side-foot small{color:var(--muted)}.terminal{font:18px var(--mono);color:var(--mint);padding:8px;background:#182b29;border:1px solid var(--line);border-radius:8px}main{min-width:0}header{height:61px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,3vw,54px);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}header b{font-weight:550;color:#ebf4f1}em{font-style:normal;color:#566969;margin:0 10px}.signal,.tag,.micro,.table th,.field label,.sub-label{font:11px/1.4 var(--mono);letter-spacing:.055em}.signal,.tag{display:inline-flex;align-items:center;gap:7px;color:#a7e8c8}.signal:before,.legend i,.event:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint)}.signal.off{color:#ffbd94}.signal.off:before{background:#ffbd94}.page{max-width:1770px;margin:auto;padding:30px clamp(18px,3vw,54px) 60px}.title-row,.panel-head,.actions,.detail-title,.tabbar,.row-actions{display:flex;align-items:center;justify-content:space-between;gap:14px}.title-row{margin:0 0 25px}.micro,.sub-label{color:var(--mint);font-size:10px;letter-spacing:.14em;text-transform:uppercase}.title-row h1{font-weight:560;font-size:clamp(32px,3.5vw,52px);letter-spacing:-.055em;line-height:1.12;margin:5px 0}.title-row p,.muted,.empty{color:var(--muted)}.title-row p{margin:6px 0 0;font-size:14px}button.primary,button.secondary,.link-btn{border:1px solid transparent;border-radius:7px;font-weight:650;padding:10px 16px;line-height:1.25}.primary{color:#0e2019;background:var(--mint)}.primary:hover{background:#a6ffd2}.secondary,.link-btn{background:#172527;color:#dcece7;border-color:#34494a!important}.secondary:hover{background:#243634}.link{color:var(--mint);font-size:13px;text-decoration:underline;text-underline-offset:3px}.hero-grid{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(225px,1fr);gap:16px}.panel,.stat{border:1px solid var(--line);background:#101d20;border-radius:13px;overflow:hidden}.panel-head{padding:18px 20px;border-bottom:1px solid var(--line)}h2,h3,p{overflow-wrap:anywhere}.panel-head h2,.panel-head h3,.detail-title h2{font-size:18px;letter-spacing:-.035em;margin:0;font-weight:600}.topology{position:relative;min-width:0;background:radial-gradient(ellipse at 55% 50%,#17342e 0,#102421 48%,#101e20 80%)}.topology .panel-head{border:0}.topology .micro{color:#a1c7b6;font-size:10px}.map-wrap{height:clamp(278px,25vw,350px);overflow-x:auto;width:100%;position:relative}.map-wrap canvas{width:100%;height:100%;display:block}.map-caption{display:flex;align-items:center;justify-content:space-between;padding:11px 20px;border-top:1px solid #2a413a;font:10px var(--mono);color:#a8bdb5;gap:15px}.legend{display:flex;align-items:center;gap:8px}.legend i{width:18px;height:2px;border-radius:0}.attention{display:flex;flex-direction:column}.attention .panel-head{border:0}.attention .load{padding:5px 20px 20px}.queue-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);color:#b6c5c2;font-size:13px}.queue-line:last-child{border:0}.queue-line b{font:17px var(--mono);color:#eff9f4}.queue-line i{display:inline-block;width:6px;height:6px;margin-right:9px;border-radius:2px;background:#e3b677}.queue-line:nth-child(2) i{background:#80cabb}.queue-line:nth-child(3) i{background:#9ba9f4}.queue-line:nth-child(4) i{background:#e38f83}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0 23px}.stat{padding:15px 19px}.stat small{display:block;color:#aabcb9;font-size:12px}.stat strong{display:block;font:500 clamp(24px,2.6vw,36px)/1.28 var(--mono);letter-spacing:-.06em;margin:7px 0 0}.stat:nth-child(1){border-top-color:#61ba98}.stat:nth-child(2){border-top-color:#739fa9}.stat:nth-child(3){border-top-color:#9c8eb9}.stat:nth-child(4){border-top-color:#c3a16d}.panel+.panel,.stack{margin-top:17px}.hero-grid>.panel{margin:0}.pad{padding:18px 20px}.empty{padding:24px 20px;margin:0;font-size:14px}.empty strong{display:block;color:#e2ece7;margin-bottom:3px}.table-wrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}.table th{font-size:10px;text-transform:uppercase;color:#9eb3ae;font-weight:500}.table td,.table th{padding:12px 17px;border-bottom:1px solid #263535;white-space:nowrap}.table tbody tr:last-child td{border-bottom:0}.table tr:hover td{background:#142427}.mono{font-family:var(--mono);font-size:12px}.tag{border:1px solid #345446;padding:4px 8px;background:#152e26;border-radius:5px;font-size:10px;letter-spacing:0}.tag.warn{color:#f2c589;background:#332a1e;border-color:#55402a}.tag.blue{color:#a5ceef;background:#1b2b37;border-color:#304451}.detail-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr);gap:16px}.detail-grid>.panel{margin:0}.metrics{display:flex;gap:30px;flex-wrap:wrap;margin:16px 0}.metrics small,.metrics b{display:block}.metrics small{color:var(--muted);font-size:12px}.metrics b{font-family:var(--mono)}.actions,.row-actions{justify-content:flex-end;flex-wrap:wrap}.row-actions{justify-content:flex-start}.event{position:relative;padding:12px 15px 12px 36px;border-bottom:1px solid var(--line)}.event:last-child{border:0}.event:before{position:absolute;left:17px;top:20px;background:#69b79b;width:5px;height:5px}.event small{color:var(--muted);font:10px var(--mono)}.event b{font-size:13px;font-weight:600;display:block}.event p{font-size:13px;margin:4px 0;color:#b9c8c4}.tabbar{padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}.tabbar input{max-width:350px}input,select,textarea{background:#0b1618;color:#eff6f2;border:1px solid #374b49;border-radius:6px;padding:10px 12px;max-width:100%}.field{display:grid;gap:6px;margin:0 0 15px}.field label{color:#c2d2ce;font-size:12px;letter-spacing:0}.field small{color:var(--muted)}dialog{background:#142123;color:inherit;border:1px solid #48625c;border-radius:14px;padding:24px;width:min(460px,94vw);max-height:90vh;box-shadow:0 25px 100px #0009}dialog::backdrop{background:#020909bd;backdrop-filter:blur(5px)}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.modal-head h2{margin:0;font-size:22px;letter-spacing:-.04em}.modal-head button{background:transparent;color:#b9d0c7;border:0;font-size:24px}.error,#form-error{color:#ffc0a5;font-size:13px}.notice{padding:12px 15px;background:#2a271e;color:#ecd19d;border-radius:6px}.knowledge{max-width:820px}.knowledge textarea{width:100%;min-height:95px;resize:vertical}.answer{white-space:pre-line}.knowledge ul{padding-left:20px;color:var(--muted)}#toast{position:fixed;bottom:22px;right:22px;background:#204236;color:#d9ffea;border:1px solid #416954;border-radius:8px;padding:11px 16px;z-index:3}.crumb-back{color:var(--mint);font-size:13px;display:inline-block;margin-bottom:15px}.loading{padding:30px;color:var(--muted)}
+@media(max-width:1100px){.shell{grid-template-columns:170px minmax(0,1fr)}aside{padding-inline:10px}.brand{font-size:19px;gap:7px}.hero-grid{grid-template-columns:minmax(0,2fr) minmax(185px,1fr)}.panel-head{padding:14px}.map-caption{padding-inline:12px}.page{padding-inline:20px}}
+@media(max-width:780px){.shell{display:block}aside{height:auto;position:static;border:0;border-bottom:1px solid var(--line);padding:13px 16px 8px}.brand{padding:0 0 8px}.brand .mark{transform:scale(.82);height:26px}nav{display:flex;overflow:auto;gap:4px}nav a{white-space:nowrap;padding:6px 9px;font-size:12px}nav a i,.side-foot{display:none}header{height:40px}.page{padding:20px 15px 40px}.hero-grid,.detail-grid{grid-template-columns:1fr}.attention .load{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.title-row{align-items:flex-start;flex-wrap:wrap}.title-row h1{font-size:35px}.map-wrap{height:240px}.map-wrap canvas{min-width:680px}.map-caption{font-size:9px}.panel-head{flex-wrap:wrap}.table td,.table th{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+#feed-caption{display:grid;grid-template-columns:1fr auto;gap:4px 12px;min-height:90px;align-content:center}
+#feed-caption strong{grid-column:1;font:600 14px/1.3 'Segoe UI',sans-serif;color:#afeaff}
+#feed-caption p{grid-column:1/-1;margin:0;font:13px/1.45 'Segoe UI',sans-serif;color:#c4d6d1}
+#feed-caption .link{grid-column:2;grid-row:1/3;font:11px var(--mono)}
+#feed-status.transmitting{color:#a8eeff}
+@media(max-width:460px){#feed-caption{grid-template-columns:1fr}#feed-caption .link{grid-column:1;grid-row:auto}}
+
+.priority-select,.preferences>label{display:grid;gap:3px;color:var(--muted);font-size:12px}.title-row .row-actions{align-items:flex-end}.priority-select select,.preferences select{color:#eaf2ef;font-size:14px}.preferences{border:1px solid var(--line);border-radius:9px;margin:18px 0 4px;padding:12px}.preferences legend{padding:0 5px}.weight-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.weight-fields .field{margin:0}.weight-fields input{width:100%}.rankings summary{padding:12px 20px;border-top:1px solid var(--line);cursor:pointer;color:var(--mint)}.preferences small{color:var(--muted)}
+.tools-nav summary{margin:15px 9px 7px;padding:8px 5px;border-top:1px solid var(--line);color:var(--muted);cursor:pointer;font-size:12px}.tools-nav a{font-size:12px}.priority-select select{max-width:240px}
+.evidence-body{line-height:1.55}.evidence-body>strong{color:var(--mint)}
+.evidence summary{cursor:pointer;color:var(--mint);font-size:14px}.evidence ul{padding-left:1.3rem}.evidence li{margin:.65rem 0}.evidence li p{margin:.15rem 0;color:var(--muted)}
+#route-ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;margin-top:18px}#route-ask label{grid-column:1/-1}#route-ask input{width:100%}
+.route-response{margin-top:15px;border-top:1px solid var(--line);padding-top:15px}
+
+.plan-toggle{border:0;background:transparent;padding:4px 0;color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.plan-toggle::before{content:"▸";display:inline-block;margin-right:.4em}.plan-toggle[aria-expanded=true]::before{transform:rotate(90deg)}
+.plan-facts{display:flex;flex-wrap:wrap;gap:18px 36px;white-space:normal;padding:6px 0 12px}
+.plan-facts section{min-width:155px}.plan-facts h3{font-size:14px;margin:0 0 8px}.plan-facts ul{margin:0;padding-left:18px}
+.plan-facts dl{display:grid;grid-template-columns:1fr auto;gap:2px 16px;margin:0}.plan-facts dt{text-transform:capitalize;color:var(--muted)}.plan-facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.plan-row{cursor:pointer}.plan-facts p{margin:.4rem 0;color:var(--muted)}
+
+/* Compact queue directly beneath the live map. */
+.hero-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.attention { flex-direction: row; align-items: center; flex-wrap: wrap; padding: 8px 14px; gap: 4px 16px; }
+.attention .panel-head { padding: 0; min-height: 0; }
+.attention h2 { font-size: 14px; }
+.attention .load { flex: 1 1 410px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 14px; padding: 0; }
+.attention .queue-line { padding: 5px 0; border: 0; gap: 6px; font-size: 12px; }
+.attention .queue-line b { font-size: 14px; }
+@media (max-width: 640px) {
+  .attention .load { flex-basis: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+aside{overflow-y:auto;scrollbar-width:thin}.brand{padding-bottom:16px}nav{gap:2px}.navcap{font-size:10px;letter-spacing:1.6px;font-weight:700;text-transform:uppercase;color:#87a6a5;padding:16px 12px 7px}nav a{padding:8px 12px}nav a:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#466060}nav a.active:before{background:var(--mint)}.side-foot{margin-top:24px}.perspectives{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 22px}.perspectives span{color:var(--muted);margin-right:8px}.perspectives a{color:#bcdbd4;border:1px solid var(--line);padding:7px 13px;border-radius:7px}.perspectives a:hover,.perspectives .here{background:var(--mint);color:#091214}.priority-select{display:grid;gap:5px;font-size:12px;color:#a9beba}.priority-select select{min-width:155px}.panel-head{flex-wrap:wrap;gap:8px}.pad{overflow-wrap:anywhere}.table-wrap{overflow-x:auto}.table td{max-width:420px}.side-foot small{display:block}.stat strong{overflow-wrap:anywhere}.page{min-width:0}
+@media(max-width:780px){.navcap{display:none}nav{flex-wrap:wrap}.shell aside{overflow:visible}nav a{padding:6px 8px;gap:5px}.brand{padding-bottom:6px}.page .stat strong{font-size:21px}.priority-select select{max-width:220px}}
+ .clear-run{margin:18px 5px 0;color:#c2d6d9;border:1px solid var(--line);padding:8px;background:none;border-radius:8px} .clear-run:hover{color:white;background:#203333}@media(max-width:780px){.clear-run{margin:6px 0 0;padding:4px 10px}}
+.recovery-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:18px 0}
+.recovery-charts figure{margin:0;padding:15px;border:1px solid var(--line);border-radius:9px;background:#0d191b}
+.recovery-charts figcaption{font-weight:650;margin:0 0 8px}
+.recovery-axis{margin:11px 0;color:var(--muted);font-size:12px}
+.recovery-bar-row{display:grid;grid-template-columns:6.4rem minmax(44px,1fr) minmax(4rem,auto);align-items:center;gap:8px;margin:7px 0;font-size:12px}
+.recovery-bar-row span:last-child{justify-self:end}
+.recovery-track{height:9px;border-radius:5px;background:#243535;overflow:hidden}
+.recovery-track b{display:block;height:100%;background:#8ab6d6;border-radius:inherit}
+.recovery-track b.after{background:var(--mint)}
+.recovery-track b.delay{background:#e6b089}
+.recovery-milestones{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:10px 0 0;padding:0;list-style:none}
+.recovery-milestones li{border-top:1px solid #425b57;padding-top:7px}
+.recovery-milestones small{display:block;color:var(--muted)}
+</style></head>
+<body><div class="shell">
+<aside><a class="brand" href="#coordinator"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><b>SupplyChain<span>AI</span></b></a>
+<nav aria-label="Agent workspaces">
+<span class="navcap">Intelligent agents</span>
+<a href="#coordinator">Coordinator</a><a href="#overview">Retailer</a><a href="#factory">Factory</a><a href="#warehouse">Warehouse</a><a href="#supplier">Supplier</a>
+<span class="navcap">Planning</span>
+<a href="#orders">Orders</a><a href="#inventory">Inventory</a><a href="Planning.html">Replenishment planning</a><a href="#architecture">System overview</a>
+<span class="navcap">Evaluation</span>
+<a href="WithdrawalBenchmark.html">Withdrawal benchmark</a><a href="Forecast.html">Forecast benchmark</a><a href="#customers">Market simulation</a>
+</nav></aside>
+<main><header><span>Workspace <em>/</em> <b id="crumb">Coordinator</b></span><div style="display:flex;align-items:center;gap:14px"><span class="signal" id="connection">Connecting</span></div></header>
+<div class="page" id="view" aria-live="off"></div></main></div>
+<dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button class="close" type="button" aria-label="Close dialog">×</button></div><form id="entry"><div id="fields"></div><p id="form-error" role="alert"></p><div class="actions"><button type="button" class="secondary close">Cancel</button><button class="primary" id="save">Save</button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+const store={getItem(k){try{return localStorage.getItem(k)}catch{return null}},setItem(k,v){try{localStorage.setItem(k,v)}catch{}}};
+/* Live order messages between the agents and their transport service. */
+function drawNetwork(canvas, message = null, progress = 0) {
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || !height) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(width * ratio)) canvas.width = Math.round(width * ratio);
+  if (canvas.height !== Math.round(height * ratio)) canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const scale = Math.min(width / 600, height / 270);
+  ctx.setTransform(ratio * scale, 0, 0, ratio * scale,
+    ratio * (width - 600 * scale) / 2, ratio * (height - 270 * scale) / 2);
+  const nodes = {
+    Retailer: [100, 65, "Cost & stockouts"],
+    Coordinator: [300, 65, "Award contracts"],
+    Supplier: [500, 65, "Sales revenue"],
+    Factory: [100, 200, "Production profit"],
+    Carrier: [300, 200, "Pickup & delivery"],
+    Warehouse: [500, 200, "Storage cost"]
+  };
+  for (const [from, to] of [["Retailer","Coordinator"],["Coordinator","Supplier"],["Factory","Coordinator"],
+    ["Coordinator","Warehouse"],["Factory","Warehouse"],["Warehouse","Carrier"]]) {
+    const [x,y] = nodes[from], [tx,ty] = nodes[to];
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(tx,ty);
+    ctx.strokeStyle = "#56766a";
+    ctx.stroke();
+  }
+  for (const [name,[x,y,task]] of Object.entries(nodes)) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.strokeStyle = message?.recipient === name ? "#b5ffda" : "#80aa9b";
+    ctx.lineWidth = 1;
+    function face(points, color) {
+      ctx.beginPath();
+      points.forEach(([px,py],i) => i ? ctx.lineTo(px,py) : ctx.moveTo(px,py));
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.stroke();
+    }
+    if (name === "Retailer") {
+      face([[-28,-22],[28,-22],[28,10],[-28,10]], "#546e64");
+      ctx.fillStyle="#b9decf"; ctx.fillRect(-22,-10,25,15); ctx.fillRect(10,-10,12,20);
+      for(let i=0;i<8;i++){
+        ctx.fillStyle=i%2?"#eed9a5":"#bc7254";
+        ctx.fillRect(-32+i*8,-24,8,11);
+      }
+    } else if (name === "Coordinator") {
+      // A glass office tower with a setback roof and lit windows.
+      face([[-19,-38],[12,-38],[12,10],[-19,10]], "#355c60");
+      face([[12,-38],[24,-45],[24,3],[12,10]], "#244249");
+      face([[-19,-38],[-7,-45],[24,-45],[12,-38]], "#82a9a2");
+      ctx.fillStyle = "#afdccd";
+      for(let row=0;row<5;row++) for(let col=0;col<3;col++)
+        ctx.fillRect(-15+col*9,-33+row*8,5,4);
+    } else if(name === "Carrier"){
+      ctx.fillStyle="#539b8f";ctx.fillRect(-36,-25,45,30);
+      ctx.fillStyle="#b1dfd4";ctx.fillRect(10,-14,23,19);
+      ctx.fillStyle="#143939";ctx.fillRect(19,-11,12,8);
+      for(const dx of [-23,20]){ctx.beginPath();ctx.arc(dx,6,6,0,Math.PI*2);ctx.fill()}
+    } else if(name==="Supplier"){
+      for(const [x,y] of [[-31,-12],[2,-12],[-15,-34]]){
+        ctx.fillStyle="#d4a467";ctx.fillRect(x,y,30,21);
+        ctx.fillStyle="#ffdb97";ctx.fillRect(x+12,y,6,13)
+      }
+    } else if (name === "Factory") {
+      face([[16,-39],[23,-39],[25,-8],[14,-8]], "#a27764");
+      face([[-35,-7],[-19,-20],[-19,-9],[-2,-21],[-2,-10],[15,-21],[15,-8],[30,-8],[30,10],[-35,10]], "#44645a");
+      face([[30,-8],[39,-14],[39,4],[30,10]], "#293e39");
+      ctx.fillStyle = "#ffcf8a";
+      for(let i=0;i<5;i++) ctx.fillRect(-29+i*11,-3,6,5);
+    } else {
+      face([[-33,-13],[-8,-28],[18,-13],[18,10],[-33,10]], "#54786b");
+      face([[18,-13],[36,-23],[36,0],[18,10]], "#304e45");
+      face([[-8,-28],[10,-38],[36,-23],[18,-13]], "#84a79a");
+      ctx.fillStyle = "#1a332d";
+      ctx.fillRect(-25,-9,32,19);
+      ctx.fillStyle = "#83a899";
+      for(let i=0;i<4;i++) ctx.fillRect(-24,-7+i*4,30,1);
+    }
+    ctx.restore();
+    ctx.textAlign = "center";
+    ctx.font = "bold 17px Segoe UI, sans-serif";
+    ctx.fillStyle = "#e1f8ed";
+    ctx.strokeStyle = "#10221d";
+    ctx.lineWidth = 4;
+    ctx.strokeText(name,x,y+29);
+    ctx.fillText(name === "Carrier" ? "Transport service" : name,x,y+29);
+    ctx.font = "13px Segoe UI, sans-serif";
+    ctx.strokeText(task,x,y+45);
+    ctx.fillText(task,x,y+45);
+  }
+  const end = nodes[message?.recipient];
+  // A customer purchase enters the map at the storefront.
+  const start = message?.sender==="Customer" && message.recipient==="Retailer"
+    ? [nodes.Retailer[0]-85,nodes.Retailer[1]] : nodes[message?.sender];
+  if (!start || !end) return;
+  ctx.fillStyle = "#a1edff";
+  ctx.beginPath();
+  ctx.arc(start[0]+(end[0]-start[0])*progress,start[1]+(end[1]-start[1])*progress,4,0,Math.PI*2);
+  ctx.fill();
+}
+
+"use strict";
+let networkCanvas, frame, flight, latestMessage, flightQueue=[];
+let feedOnline=false, polling=false;
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+function storeEvents(events){return events;}
+function paintFeed(){
+  if(!networkCanvas?.isConnected)return;
+  const event=flight?.event || latestMessage;
+  const status=document.querySelector("#feed-status");
+  const caption=document.querySelector("#feed-caption");
+  status.textContent=!feedOnline?"Connecting":flight?"● Transmitting":"● Listening";
+  status.classList.toggle("transmitting",!!flight);
+  if(event){
+    const line=document.createElement("strong");
+    line.textContent=event.sender+" → "+event.recipient;
+    const meta=document.createElement("span");
+    meta.textContent=(flight?"Live message":"Last message")+" · #"+event.seq+" · "+new Date(event.at).toLocaleTimeString();
+    const text=document.createElement("p");text.textContent=event.message;
+    caption.replaceChildren(meta,line,text);
+    if(event.order_id){
+      const link=document.createElement("a");link.className="link";link.href="#coordinator/"+encodeURIComponent(event.order_id);
+      link.textContent=event.order_id;caption.append(link);
+    }
+  }else caption.textContent="Listening for agent messages across all stores. Use the simulation controls above to start or place an order.";
+}
+function animateFeed(timestamp){
+  if(!networkCanvas?.isConnected){frame=null;return;}
+  if(!flight && flightQueue.length){
+    flight={event:flightQueue.shift(),start:timestamp};
+    paintFeed();
+  }
+  if(!flight){drawNetwork(networkCanvas);frame=null;return;}
+  const duration=flightQueue.length>8?420:1250;
+  const progress=Math.min(1,(timestamp-flight.start)/duration);
+  drawNetwork(networkCanvas,flight.event,reducedMotion.matches?1:progress);
+  if(progress>=1){latestMessage=flight.event;flight=null;paintFeed();}
+  frame=requestAnimationFrame(animateFeed);
+}
+function attachNetwork(canvas){
+  networkCanvas=canvas;
+  canvas.style.cursor="pointer";
+  canvas.title="Select a participant to open its workspace";
+  canvas.addEventListener("click",e=>{
+    const box=canvas.getBoundingClientRect(),k=Math.min(box.width/600,box.height/270);
+    const x=(e.clientX-box.left-box.width/2)/k+300, y=(e.clientY-box.top-box.height/2)/k+135;
+    const c=Math.floor(x/200), r=Math.floor(y/135);
+    if(c>=0&&c<3&&r>=0&&r<2&&Math.abs(x-100-c*200)<83&&Math.abs(y-65-r*135)<53){
+      const target=['overview','coordinator','supplier','factory',null,'warehouse'][r*3+c];if(target)location.hash=target
+    }
+  });
+  if(!flight && !flightQueue.length)latestMessage=storeEvents(db.events)[0] || null;
+  paintFeed();
+  resizeMap=new ResizeObserver(()=>{if(!frame)drawNetwork(canvas);});
+  resizeMap.observe(canvas);
+  drawNetwork(canvas,flight?.event,1);
+  if(!frame && (flight||flightQueue.length))frame=requestAnimationFrame(animateFeed);
+}
+function queueMessages(events){
+  if(document.hidden || !networkCanvas?.isConnected){
+    flightQueue=[];flight=null;latestMessage=events.at(-1);return;
+  }
+  flightQueue.push(...events);
+  if(!frame)frame=requestAnimationFrame(animateFeed);
+}
+async function pollFeed(){
+  if(polling||document.hidden)return;
+  if(feedCursor===null){await refresh();return;}
+  polling=true;
+  try{
+    const response=await request("/api/feed?after="+feedCursor);
+    feedOnline=true;signal(true);
+    if(response.events.length){
+      feedCursor=response.events.at(-1).seq;
+      await refresh();
+      const relevant=storeEvents(response.events);
+      if(relevant.length)queueMessages(relevant);
+    }else if(!flight)paintFeed();
+  }catch(error){feedOnline=false;signal(false);paintFeed();}
+  finally{polling=false;}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollFeed();});
+window.addEventListener("DOMContentLoaded",()=>{setInterval(pollFeed,750);});
+
+"use strict";
+const priorityPresets = {
+  Balanced:{cost:40,speed:35,reliability:25},
+  "Lowest cost":{cost:100,speed:0,reliability:0},
+  "Fastest delivery":{cost:0,speed:100,reliability:0},
+  "Highest reliability":{cost:0,speed:0,reliability:100}
+};
+function preferenceFields(){
+  return '<fieldset class="preferences"><legend>Retailer preferences</legend><label>Priority preset<select id="priority-preset">'+
+    [...Object.keys(priorityPresets),"Custom"].map(p=>'<option>'+p+'</option>').join("")+'</select></label><div class="weight-fields">'+
+    Object.entries(priorityPresets.Balanced).map(([k,v])=>whole(k,({cost:"Cost %",speed:"Speed %",reliability:"Reliability %"})[k],v,0,100)).join("")+
+    '</div><small id="weight-total">Total 100% · saved for this retailer</small></fieldset>';
+}
+function populateWeights(weights){
+  for(const [key,v] of Object.entries(weights))form.elements[key].value=v;
+  weightSummary();
+}
+function weightSummary(){
+  const weights=Object.fromEntries(Object.keys(priorityPresets.Balanced).map(k=>[k,Number(form.elements[k].value)]));
+  const total=Object.values(weights).reduce((a,b)=>a+b,0);
+  $("#weight-total").textContent="Total "+total+"% · "+(total===100?"saved for this retailer":"adjust to 100%");
+  $("#priority-preset").value=Object.keys(priorityPresets).find(p=>Object.keys(weights).every(k=>priorityPresets[p][k]===weights[k]))||"Custom";
+  return weights;
+}
+function decisionPanel(order){
+  const decision=db.decisions?.[order.id];
+  if(!decision)return "";
+  const {weights,ranked}=decision;
+  const weightText="Cost "+weights.cost+"% · Speed "+weights.speed+"% · Reliability "+weights.reliability+"%";
+  if(!ranked.length)return panel("Route comparison",'<div class="pad">'+weightText+'<p class="muted">Waiting for feasible bids to cover the order.</p></div>');
+  const winner=ranked[0];
+  const supply=p=>p.parts.length?p.parts.map(s=>s.supplier+" × "+num(s.qty)).join(", "):"Warehouse stock";
+  const pct=n=>n.toFixed(2)+"%";
+  const description=p=>[supply(p),p.factory,p.warehouse,p.carrier].map(esc).join(" → ");
+  const columns=["Plan","Supplier allocation","Factory","Warehouse","Carrier","Total cost","ETA","Reliability","Score"];
+  const rows=[...ranked].sort((a,b)=>(a.plan_number??0)-(b.plan_number??0)).map((p,i)=>{
+    const rank=p.plan_number??(i+1);
+    const toggle='<button type="button" class="plan-toggle" data-rank="'+rank+'" aria-expanded="false" aria-controls="plan-detail-'+rank+'">Plan '+rank+'</button>';
+    const cells=[toggle+(p===winner?' <span class="tag">Selected</span>':''),esc(supply(p)),esc(p.factory),esc(p.warehouse),esc(p.carrier),money(p.cost),p.speed+" d",pct(p.reliability),p.score.toFixed(2)];
+    return '<tr class="plan-row">'+cells.map(cell=>'<td>'+cell+'</td>').join("")+'</tr><tr id="plan-detail-'+rank+'" hidden><td colspan="'+columns.length+'"></td></tr>';
+  }).join("");
+  const plansTable='<div class="table-wrap"><table class="table"><thead><tr>'+columns.map(name=>'<th scope="col">'+name+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+  const bestOnly=(key,dir)=>ranked.reduce((best,p)=>dir*(p[key]-best[key])<0?p:best,winner);
+  const cheap=bestOnly("cost",1),fast=bestOnly("speed",1),safe=bestOnly("reliability",-1);
+  const gapCost=winner.cost-cheap.cost,gapDays=winner.speed-fast.speed,gapReliability=safe.reliability-winner.reliability;
+  const tradeoff=[gapCost?money(gapCost)+" above the cheapest":"lowest cost",gapDays?gapDays+" days slower than the fastest":"fastest delivery",
+    gapReliability>0.00001?gapReliability.toFixed(2)+" percentage points below the most reliable":"highest reliability"].join(" · ");
+  const economics=winner.bids?panel("Participant economics · selected contract",table(["Participant","Revenue / fee","Local cost","Profit"],[["Suppliers",money(winner.fees[0]),"Not modeled","Not modeled"],...winner.bids.filter(b=>b.name!=="From stock").map(b=>[esc(b.name),money(b.price),money(b.cost),money(b.profit)])])):"";
+  return economics+panel("Route comparison",'<div class="pad"><div class="micro">'+weightText+'</div><h3>'+description(winner)+'</h3>'+
+    '<p>Plan '+(winner.plan_number??1)+' selected from '+ranked.length+' feasible plans with a weighted score of <b>'+winner.score.toFixed(2)+'/100</b>.</p>'+
+    '<p>'+esc(tradeoff)+'</p><p class="muted">Estimated cost · Materials '+money(winner.fees[0])+' + production '+money(winner.fees[1])+' + handling '+money(winner.fees[2])+' + transport '+money(winner.fees[3])+' = '+money(winner.cost)+'</p></div>'+
+    '<details class="rankings"><summary>Compare all '+ranked.length+' plans</summary><p class="pad muted">'+(winner.plan_number?'Plans are listed in evaluation order.':'This older order recorded score rank only.')+'</p>'+
+    plansTable+
+    '<p class="pad muted">Scores scale cost, delivery time and modeled reliability from worst to best across these plans, then apply the retailer’s weights. Ties favor lower cost, faster delivery, then higher reliability. ETA and reliability use virtual service estimates.</p></details>');
+}
+
+
+function togglePlanDetails(button, open) {
+  const section=document.getElementById(button.getAttribute("aria-controls"));
+  const {weights,ranked}=db.decisions[view.dataset.orderId];
+  const number=Number(button.dataset.rank);
+  const plan=ranked.find(p=>p.plan_number===number)??ranked[number-1];
+  button.setAttribute("aria-expanded",String(open));
+  section.hidden=!open;
+  if(!open || section.cells[0].hasChildNodes())return;
+
+  const fees=["Materials","Production","Warehouse handling","Transport"];
+  const costs=fees.map((label,i)=>'<dt>'+label+'</dt><dd>'+money(plan.fees[i])+'</dd>').join("");
+  const lots=plan.parts.map(part=>'<li><b>'+esc(part.supplier)+'</b> · '+num(part.qty)+' units × '+money(part.cents)+' = '+money(part.qty*part.cents)+' · '+num(part.days)+' d lead time</li>').join("");
+  const contributions=Object.entries(weights).map(([key,weight])=>{
+    const values=ranked.map(route=>route[key]);
+    const low=Math.min(...values),high=Math.max(...values);
+    const benefit=key==="reliability"?plan[key]-low:high-plan[key];
+    const points=weight*(high===low?1:benefit/(high-low));
+    return '<dt>'+esc(key)+'</dt><dd>'+points.toFixed(2)+' / '+num(weight)+'</dd>';
+  }).join("");
+  const winner=ranked[0];
+  const margin=winner.score-plan.score;
+  const outcome=plan===winner?"Selected route":margin===0?"Same weighted score as the winner. The ranking tie-break determined the order.":margin.toFixed(2)+" score points behind the selected route";
+  const route=[plan.factory,plan.warehouse,plan.carrier].map(esc).join(" → ");
+  const overview='<section><h3>Plan '+num(button.dataset.rank)+'</h3><p>'+route+'</p><dl><dt>Estimated delivery</dt><dd>'+num(plan.speed)+' days</dd><dt>Modeled reliability</dt><dd>'+plan.reliability.toFixed(2)+'%</dd></dl><p>'+outcome+'</p></section>';
+  section.cells[0].innerHTML='<div class="plan-facts">'+overview+'<section><h3>Supplier bids</h3>'+
+    (lots?'<ul>'+lots+'</ul>':'<p>Fulfilled from warehouse stock.</p>')+'</section>'+
+    '<section><h3>Estimated cost</h3><dl>'+costs+'<dt>Total</dt><dd>'+money(plan.cost)+'</dd></dl></section>'+
+    '<section><h3>Weighted score</h3><dl>'+contributions+'<dt>Total</dt><dd>'+plan.score.toFixed(2)+' / 100</dd></dl></section></div>';
+}
+
+const routeQuestions = new Map();
+
+function evidenceDetails(result, kind) {
+  if (!result?.citations.length) return "";
+  const entries = result.citations.map(source =>
+    '<li><strong>'+esc(source.id)+' · '+esc(source.title)+'</strong><p>'+esc(source.text)+'</p></li>'
+  ).join("");
+  return '<details class="evidence" data-details="'+kind+'"><summary>View sources ('+result.citations.length+')</summary><ul>'+entries+'</ul></details>';
+}
+
+function evidencePanel(order) {
+  const decision = db.decisions?.[order.id];
+  if (!decision) return "";
+  if (!db.reviews) return panel("Order explanation",'<p class="pad">Restart the running SupplyChainAI server using Launch.cmd to load the new route comparison feature.</p>');
+  const review = db.reviews[order.id];
+  const state = routeQuestions.get(order.id) || {};
+  const automatic = review
+    ? '<strong>'+esc(review.label)+'</strong><p>'+esc(review.answer)+'</p>'+evidenceDetails(review,"review")
+    : '<p class="muted">'+(decision.ranked.length ? 'Ask a question to review the evidence for this saved decision.' : 'Waiting for feasible bids. The Coordinator will review the routes before the coordinator awards the order.')+'</p>';
+  const response = state.result ? '<div class="route-response"><strong>'+esc(state.asked)+'</strong><p class="answer">'+esc(state.result.answer)+'</p>'+evidenceDetails(state.result,"reply")+'</div>' : '';
+  return panel("Order explanation",'<div class="pad evidence-body">'+automatic+
+    '<form id="route-ask" data-order="'+esc(order.id)+'"><label for="route-question">Ask about this order</label>'+
+    '<input id="route-question" name="question" required minlength="3" maxlength="1000" value="'+esc(state.draft || "")+'" placeholder="Would a higher speed priority change the winner?">'+
+    '<button class="secondary" '+(state.pending?'disabled':'')+'>'+(state.pending?'Retrieving evidence…':'Ask about order')+'</button></form>'+
+    '<div aria-live="polite">'+(state.error?'<p class="error">'+esc(state.error)+'</p>':'')+response+'</div></div>');
+}
+
+async function askRoute(form) {
+  const id = form.dataset.order;
+  const question = form.elements.question.value.trim();
+  const state = routeQuestions.get(id) || {};
+  if (state.pending || question.length < 3) return;
+  Object.assign(state, {draft:question, pending:true, error:""});
+  routeQuestions.set(id,state);
+  render();
+  try {
+    state.result = await request("/api/knowledge",{order:id,question});
+    state.asked = question;
+  } catch(error) {
+    state.error = error.message;
+  } finally {
+    state.pending = false;
+    if (view.dataset.orderId===id) render();
+  }
+}
+
+"use strict";
+const roleObjectives={
+  factory:"Quote production for the shortfall. Choose the markup with the highest expected production profit.",
+  warehouse:"Reserve finished stock, minimize handling and holding costs, then hand each shipment to its carrier.",
+  supplier:"Price available materials to maximize expected revenue while respecting capacity.",
+  coordinator:"Collect independent bids, compare feasible end-to-end routes against the retailer’s cost, speed and reliability priorities, and award compatible contracts."
+};
+const selectedProvider={},direction={};
+function roleLinks(o){
+ return '<div class="perspectives"><span>Follow this order</span>'+['overview',...Object.keys(roleObjectives)].map(k=>{
+ const url=k==='overview'?'orders':k;
+ return '<a class="'+(route()[0]===url?'here':'')+'" href="#'+url+'/'+o.id+'" data-perspective="'+o.id+'">'+routes[k]+'</a>'
+ }).join('')+'</div>'
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-perspective]');
+ if(!a)return;
+ const o=db.orders.find(x=>x.id===a.dataset.perspective);
+ if(a.hash.startsWith('#orders/')&&o){storeName=o.customer;store.setItem('supplychain-retailer',storeName);flight=null;flightQueue=[];latestMessage=null}
+ const key=a.hash.split('/')[0].slice(1);delete selectedProvider[key];delete direction[key];
+});
+document.addEventListener('change',e=>{
+ const key=route()[0];
+ if(e.target.id==='provider'||e.target.id==='direction'){
+  (e.target.id==='provider'?selectedProvider:direction)[key]=e.target.value;render()
+ }
+});
+function choose(id,caption,items,selected){
+ return '<label class="priority-select">'+caption+'<select id="'+id+'">'+items.map(([v,l])=>'<option value="'+esc(v)+'" '+(selected===v?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>'
+}
+function roleLog(key,id,orders){
+ const role=routes[key],way=direction[key]||'all';
+ const list=db.events.filter(e=>(!id||e.order_id===id)&&(!orders||orders.has(e.order_id))&&
+ ((way!=='out'&&e.recipient===role)||(way!=='in'&&e.sender===role)));
+ return panel(role+' messages',events(list.slice(0,40)),choose('direction','Show',[['all','Both directions'],['in','Received'],['out','Sent']],way))
+}
+function agentView(key,id){
+ const role=routes[key],broker=key==='coordinator',supply=key==='supplier';
+ const order=id?db.orders.find(o=>o.id===id):null;
+ if(id&&!order)return empty('Unknown order','Return to the agent workspace.');
+ const orders=order?[order]:db.orders;
+ const link=o=>'<a class="link mono" href="#'+key+'/'+o.id+'">'+o.id+'</a>';
+ const ranked=o=>db.decisions[o.id]?.ranked||[];
+ const names=[...new Set([...(supply?['Supplier A','Supplier B','Supplier C',...db.offers.map(o=>o.supplier)]:(db.services[role]||[]).map(b=>b.name)),...Object.values(db.bid_history).flat().filter(b=>b.role===role).map(b=>b.name)])];
+ const who=selectedProvider[key]||'';
+ const filter=(name)=>!who||name===who;
+ const bids=orders.flatMap(o=>(db.bid_history[o.id]||[]).filter(b=>b.role===role&&filter(b.name)).map(b=>({...b,o})));
+ const wins=bids.filter(b=>b.won>0);
+ const jobs=new Set(wins.map(b=>b.o.id));
+ const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
+ const action=broker?'<div class="row-actions">'+button('New order','order')+
+   button(db.market.running?'Pause simulation':'Start simulation',db.market.running?'market_stop':'market_start','secondary')+'</div>':
+   choose('provider','Participant',[['','All participants'],...names.map(n=>[n,n])],who)+button('Order products manually','order','secondary');
+ let html=(id?'<a class="crumb-back" href="#'+key+'">← All '+role.toLowerCase()+' activity</a>':'')+
+ (broker&&!order?heading('Operations','Coordinator','Review sourcing decisions, open commitments and fulfillment across retailers.',action):heading('Intelligent agent',role,roleObjectives[key],broker?'':action));
+ if(order)html+=roleLinks(order)+panel(order.id+' · '+order.customer+' · '+order.sku+' × '+order.qty,'<div class="pad">'+stateTag(order)+' &nbsp; '+esc(order.tracking||'')+'</div>',
+   handoffButton(order,role));
+ else html+='<p><a class="link" href="Planning.html?role='+key+'">View the '+role.toLowerCase()+' forecast perspective</a></p>';
+ if(broker){
+  if(!order)html+=supplyNetwork();
+  const evaluated=orders.filter(o=>ranked(o).length);
+  html+=stats([['Orders',orders.length],['Awaiting a route',orders.filter(o=>db.decisions[o.id]&&!ranked(o).length).length],['Routes scored',sum(evaluated,o=>ranked(o).length)],['Awards',evaluated.length]]);
+  html+=panel('Contract decisions',orders.length?table(['Order','Store','Plans','Selected route','Total','ETA','Score','Status'],orders.map(o=>{
+   const r=ranked(o),w=r[0];return [link(o),esc(o.customer),r.length,w?esc([w.factory,w.warehouse,w.carrier].join(' → ')):'Pending',w?money(w.cost):'—',w?w.speed+' days':'—',w?w.score.toFixed(2):'—',stateTag(o)]
+  })):startHint());
+  if(order)html+=decisionPanel(order)+evidencePanel(order)
+ }else{
+  const requests=orders.filter(o=>o.origin_role===role&&filter(o.customer));
+  html+=panel('My manual orders',requests.length?table(['Order','Participant','SKU','Units','Status'],requests.map(o=>[link(o),esc(o.customer),esc(o.sku),o.qty,stateTag(o)])):empty('No manual orders','Use Order products manually to request a product through the coordinator.'));
+  const valued=sum(wins,b=>supply?b.unit*b.won:b.price);
+  html+='<div class="stats">'+[['Offers',bids.length],['Awards',wins.length],['Awarded units',sum(wins,b=>b.won)],[supply?'Contract revenue':'Contract fees',money(valued)]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>';
+  const open=wins.filter(b=>b.o.stage!=='Delivered');
+  const work={factory:['Production queue','Awaiting materials','In production'],warehouse:['Receipt and dispatch','Awaiting warehouse receipt','Ready to dispatch'],supplier:['Material commitments','Awaiting materials']}[key];
+  const pending=open.filter(b=>work.includes(b.o.stage));
+  const jobCell=b=>b.o.hold?'On hold':({factory:'Build '+b.won+' units',warehouse:b.o.reserved+' reserved',supplier:'Release '+b.won+' units'})[key];
+  html+=panel(work[0],pending.length?table(['Order','Participant','SKU','Units','Stage','Task / reference'],pending.map(b=>[link(b.o),esc(b.name),esc(b.o.sku),b.won,stateTag(b.o),esc(jobCell(b))])):orders.length?empty('No work at this stage','Awards and completed work appear below.'):startHint());
+  const rows=bids.map(b=>[link(b.o),esc(b.name),esc(b.o.sku),b.qty,b.accepted?supply?money(b.unit)+'/unit':money(b.price):'—',...(supply?[]:[b.accepted?money(b.cost):'—',b.accepted?money(b.profit):'—']),b.days?b.days+' d':'—',b.won?'<span class="tag">Won '+b.won+'</span>':b.accepted?'Lost':'Declined',stateTag(b.o)]);
+  html+=panel('Bid history',rows.length?table(['Order','Participant','SKU','Offered','Quote',...(supply?[]:['Cost','Bid profit']),'Lead','Decision','Order stage'],rows):empty('No matching bids',id&&ranked(order)[0]?.factory==='From stock'&&(supply||key==='factory')?'Finished stock covered this order. No material or production bid was needed.':'New quotes appear when the coordinator runs an auction. Older orders may have only a message history.'));
+  if(supply){
+   const offers=db.offers.filter(b=>filter(b.supplier)&&(!order||b.sku===order.sku));
+   html+=panel('Available materials',offers.length?table(['Supplier','SKU','Free units','Base rate','Lead','Reliability',''],offers.map(b=>[esc(b.supplier),esc(b.sku),b.available,money(b.cents),b.days+' d',b.reliability+'%',button('Edit','offer','secondary','data-offer="'+b.id+'"')])):empty('No offers','Register a product and enter supplier terms.'),button('Add offer','offer','secondary'));
+  }else{
+   if(key==='warehouse')html+=panel('Shared warehouse inventory',table(['SKU','Product','Free','Reserved'],db.products.filter(p=>!order||p.sku===order.sku).map(p=>[esc(p.sku),esc(p.name),p.stock,sum(db.orders.filter(o=>o.sku===p.sku),o=>o.reserved)])),'<a class="link" href="#inventory">Receive stock →</a>');
+   html+=panel('Service terms',table(['Participant','Base fee / unit','Batch size','Days / batch','Reliability'],db.services[role].filter(b=>filter(b.name)).map(b=>[esc(b.name),money(b.rate),b.batch,b.days,b.reliability+'%'])))
+  }
+ }
+ if(who)html+='<p class="muted">Messages include role-wide exchanges for orders involving '+esc(who)+'.</p>';
+ return html+roleLog(key,id,who?new Set(bids.map(b=>b.o.id)):null)
+}
+function startHint(){return '<div class="pad">Open the <a class="link" href="#coordinator">Coordinator workspace</a> to place an order.</div>'}
+function systemView(){
+ const keys=['coordinator','overview','factory','warehouse','supplier'];
+ return heading('System overview','Five agent workspaces','Follow an order from the retailer’s request through sourcing, production and delivery.')+
+ '<div class="perspectives">'+keys.map(k=>'<a href="#'+k+'">'+routes[k]+'</a>').join('')+'</div>'+
+ supplyNetwork()+
+ panel('Forecasting and order explanations','<div class="pad"><p><a class="link" href="Planning.html">Replenishment planning</a> uses recorded demand to estimate the release deadline.</p><p>The server ranks bids and stores the decision and evidence in SQLite. The order knowledge endpoint supports Groq with the default model <code>llama-3.3-70b-versatile</code> when <code>GROQ_API_KEY</code> is configured.</p></div>')+
+ (store.getItem("supplychain-six-v1")?panel('Previous browser simulation','<div class="pad"><p>Download the prior records for reference. Current orders use the SQLite ledger.</p>'+button("Export previous records","export_legacy","secondary")+'</div>'):"")
+}
+function demandView(){
+ const sim=db.market,items=sim.shelves,total=f=>items.reduce((n,b)=>n+f(b),0);
+ const controls='<div class="row-actions"><a class="link" href="#coordinator">Coordinator controls</a>'+
+   (items.length?button('Apply demand spike','market_demand','secondary'):'')+'</div>';
+ return heading('Evaluation','Market simulation','Apply a demand spike to inspect shelf stock, unmet demand and the retailer’s reorder decision.',controls)+
+ stats([['Products',items.length],['Units purchased',total(b=>b.sold)],['Units on shelves',total(b=>b.shelf)],['Incoming units',total(b=>b.pending)]])+
+ panel(sim.store+' · '+(sim.running?'Running':'Paused'),items.length?table(['Product','Sold','On shelf','Incoming','Reorder at','Target','Position'],items.map(b=>[esc(b.name),b.sold,b.shelf,b.pending,b.reorder_at,b.target,b.shelf+b.pending])):empty('Ready to simulate','Start the simulation from the Coordinator workspace.'))+
+ panel('Market activity',events(sim.activity))+
+ panel('Replenishment orders',orderTable(db.orders.filter(o=>sim.orders.includes(o.id))))
+}
+
+"use strict";
+const $ = selector => document.querySelector(selector);
+const view = $("#view"), modal = $("#modal"), form = $("#entry");
+let db, resizeMap, editing, retryRequest, search="", filter="", busy=false;
+const money = cents => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(cents/100);
+const num = value => Number(value).toLocaleString();
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const time = value => new Date(value).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+let storeName=store.getItem("supplychain-retailer")||"Retailer A";
+const sameStore=name=>name.trim().toLowerCase()===storeName.trim().toLowerCase();
+const myOrders=()=>db.orders.filter(o=>sameStore(o.customer));
+const routes={architecture:"System overview",overview:"Retailer",factory:"Factory",warehouse:"Warehouse",supplier:"Supplier",coordinator:"Coordinator",customers:"Market simulation",orders:"Orders",inventory:"Inventory",suppliers:"Suppliers"};
+const stages=["Awaiting stock","Awaiting materials","In production","Awaiting warehouse receipt","Ready to dispatch","In transit","Delivered"];
+const steps=["Retry planning","Confirm materials received","Confirm production complete","Confirm warehouse receipt","Record dispatch","Confirm retailer delivery"];
+const stateTag=o=>'<span class="tag '+(o.hold||o.stage===stages[0]?'warn':o.stage==="In transit"?'blue':'')+'">'+esc(
+  o.hold ? "On hold" : o.release_at&&Date.parse(o.release_at)>Date.now() ? "Scheduled" :
+  ["rebid_open","rebid_collect"].includes(o.agent_phase) ? "Renegotiating" :
+  o.agent_phase==="recovery_wait" ? "Recovery pending" : o.agent_phase==="route_wait" ? "Awaiting a feasible route" : o.stage
+)+'</span>';
+function button(label,action,style="primary",extra=""){return '<button class="'+style+'" data-do="'+action+'" '+extra+'>'+esc(label)+'</button>';}
+function heading(section,title,subtitle,action=""){return '<div class="title-row"><div><div class="micro">'+section+'</div><h1>'+esc(title)+'</h1><p>'+esc(subtitle)+'</p></div>'+action+'</div>';}
+function panel(title,body,right=""){return '<section class="panel"><div class="panel-head"><h2>'+esc(title)+'</h2>'+right+'</div>'+body+'</section>';}
+function empty(title,text){return '<p class="empty"><strong>'+esc(title)+'</strong>'+esc(text)+'</p>';}
+function table(headers,rows){return '<div class="table-wrap"><table class="table"><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';}
+function stats(items){
+  return '<div class="stats">'+items.map(([label,value])=>'<div class="stat"><small>'+esc(label)+'</small><strong>'+
+    (typeof value==="number"?num(value):esc(value))+'</strong></div>').join("")+'</div>';
+}
+function orderTable(orders){
+  if(!orders.length)return empty("No orders here",myOrders().length?"Try another search or status.":"Select Order products manually to start your first order.");
+  return table(["Order","Retailer","SKU","Units","Status","Created"],orders.map(o=>['<a class="link mono" href="#orders/'+o.id+'">'+o.id+'</a>',esc(o.customer),esc(o.sku),num(o.qty),stateTag(o),esc(time(o.created))]));
+}
+function events(items){return items.length?items.map(e=>'<div class="event"><small>'+esc(time(e.at))+' · '+esc(e.order_id||"Workspace")+'</small><b>'+esc(e.sender)+' → '+esc(e.recipient)+'</b><p>'+esc(e.message)+'</p></div>').join(""):empty("No activity yet","Stock receipts, agent decisions and fulfillment confirmations appear here.");}
+function supplyNetwork(){return '<section class="panel topology"><div class="panel-head"><h2>Supply network</h2><span class="micro" id="feed-status">Connecting</span></div><div class="map-wrap"><canvas id="network" role="img" aria-label="Live agent communications on the supply network"></canvas></div><div class="map-caption" id="feed-caption" aria-live="polite"></div></section>'}
+const retailerNames=()=>[...new Set([storeName,...db.orders.filter(o=>o.origin_role==="Retailer").map(o=>o.customer)])];
+function overview(){
+  const mine=myOrders();
+  const active=mine.filter(o=>!["Delivered","Unfulfilled"].includes(o.stage));
+  const queue=[["Awaiting stock",active.filter(o=>!o.hold&&o.stage===stages[0]).length],["Ready to dispatch",active.filter(o=>!o.hold&&o.stage===stages[4]).length],["In transit",active.filter(o=>!o.hold&&o.stage===stages[5]).length],["On hold",active.filter(o=>o.hold).length]];
+  return heading("Intelligent agent","Retailer","Review commitments and record supplier or delivery exceptions.",'<div class="row-actions">'+choose("retailer-participant","Retailer",retailerNames().map(n=>[n,n]),storeName)+button("New order","order")+'</div>')+
+    stats([["Open orders",active.length],["Units ordered",mine.reduce((s,o)=>s+o.qty,0)],["Allocated finished units",active.reduce((s,o)=>s+o.reserved,0)],["Delivered orders",mine.filter(o=>o.stage==="Delivered").length]])+
+    '<div class="hero-grid"><section class="panel attention"><div class="panel-head"><h2>My fulfillment queue</h2></div><div class="load">'+queue.map(([label,n])=>'<a class="queue-line" href="#orders" data-filter="'+esc(label)+'"><span><i></i>'+label+'</span><b>'+num(n)+'</b></a>').join("")+'</div></section></div>'+
+    panel("Retailer orders",orderTable(mine))+
+    roleLog("overview",null,new Set(mine.map(o=>o.id)));
+}
+function filteredOrders(){
+  const q=search.toLowerCase().trim();
+  return db.orders.filter(o=>(!filter||(filter==="On hold"?o.hold:!o.hold&&o.stage===filter))&&[o.id,o.customer,o.sku].some(v=>v.toLowerCase().includes(q)));
+}
+function orderDesk(){
+  const options=["","On hold",...stages,"Unfulfilled"].map(s=>'<option '+(s===filter?"selected":"")+' value="'+s+'">'+(s||"All statuses")+'</option>').join("");
+  return heading("Fulfillment","Orders","Track agent decisions, allocations and deliveries across retailers.",button("New order","order"))+
+    panel("Orders",'<div class="tabbar"><input aria-label="Search orders" id="search" placeholder="Search order, retailer or SKU" value="'+esc(search)+'"><select aria-label="Filter by status" id="filter">'+options+'</select></div><div id="order-results">'+orderTable(filteredOrders())+'</div>');
+}
+function recoveryChart(title,rows,maximum,scale){
+  return '<figure><figcaption>'+esc(title)+'</figcaption><p class="recovery-axis">'+esc(scale)+'</p>'+
+    rows.map(([label,value,display,color])=>'<div class="recovery-bar-row"><span>'+esc(label)+'</span>'+
+      '<div class="recovery-track" aria-hidden="true"><b class="'+(color||'')+'" style="width:'+100*value/(maximum||1)+'%"></b></div>'+
+      '<span class="mono">'+esc(display)+'</span></div>').join("")+'</figure>';
+}
+function recoveryPanel(o){
+  const round=o.recoveryRounds?.at(-1);
+  const canWithdraw=o.agent_phase==="materials"&&db.purchases.some(part=>part.order_id===o.id);
+  if(!round&&!canWithdraw)return "";
+  const actions=canWithdraw&&!o.hold?button("Withdraw accepted supplier","withdraw_supplier"):"";
+  let body="";
+  if(!round){
+    body='<p>Material commitments are active until the factory confirms receipt.</p>';
+  }else{
+    const {before,after,pending}=round, deadline=o.promisedDays;
+    const seconds=(start,end)=>Math.max(0,(end-start)/1000);
+    const elapsed=after?seconds(round.withdrawnAt,round.committedAt):null;
+    const stamp=value=>value==null?"Pending":new Date(value).toLocaleTimeString();
+    const onTime=(plan,promise)=>plan&&(promise&&round.originalDue
+      ? Date.parse(promise)<=Date.parse(round.originalDue) : plan.speed<=deadline)?o.qty:0;
+    const late=(plan,promise)=>plan?o.qty-onTime(plan,promise):0;
+    const sourcing=plan=>plan.parts.map(part=>part.supplier+' × '+part.qty).join(", ")||"Warehouse stock";
+    const date=value=>value==null?"—":"Day "+value;
+    const dispatch=plan=>date(plan.speed-plan.bids.find(bid=>bid.role==="Carrier").days);
+    const delta=after?after.cost-before.cost:null;
+    const pct=plan=>plan?plan.reliability.toFixed(2)+"%":"—";
+    body='<p><strong>'+esc(round.supplier)+' withdrew after acceptance.</strong> The order kept '+num(round.finishedReserved)+
+      ' finished units at withdrawal. The original promise was '+esc(round.originalDue?time(round.originalDue):date(deadline))+'.</p>'+
+      stats([["Recovery time",after?elapsed.toFixed(2)+" s":round.timedOutAt?"Timed out":"Pending"],["Delivery promise",round.afterDue?time(round.afterDue):date(after?.speed)],
+        ["Estimated total change",delta==null?"—":(delta>0?"+":"")+money(delta)],["Delivered so far",num(o.stage==="Delivered"?o.qty:0)+" / "+num(o.qty)]])+
+      (round.timedOutAt?'<p class="notice">Sourcing timed out. '+num(round.unmet)+' units unfulfilled and '+num(round.releasedFinished)+' finished units returned to free stock.</p>':
+      !after?'<p class="notice">'+(pending
+        ? 'Recovery pending. '+(pending.shortage ? num(pending.shortage)+' more eligible material units are needed.' : 'Available bids do not form a compatible route.')
+        : round.requestedAt==null ? 'The Coordinator is preparing a new call for bids.' : 'The Coordinator is collecting replacement bids.')+' The order has no replacement ship or delivery commitment.</p>':"")+
+      '<ol class="recovery-milestones" aria-label="Recovery milestones">'+
+      [["Supplier withdrew",round.withdrawnAt],["New call for bids",round.requestedAt],["Replacement accepted",round.committedAt]]
+        .map(([label,value])=>'<li><strong>'+label+'</strong><small>'+esc(stamp(value))+'</small></li>').join("")+'</ol>'+
+      '<p class="recovery-axis">Recovery time is measured by the operations server. Delivery estimates are measured against the original promised timestamp.</p>';
+    if(after){
+      const quoteDelay=seconds(round.withdrawnAt,round.requestedAt), awardDelay=seconds(round.requestedAt,round.committedAt);
+      body+='<div class="recovery-charts">'+
+        recoveryChart("Recovery time",[
+          ["Before new bids",quoteDelay,quoteDelay.toFixed(2)+" s","delay"],
+          ["Bids to award",awardDelay,awardDelay.toFixed(2)+" s","after"],
+        ],elapsed,"Seconds from withdrawal to the replacement award")+
+        recoveryChart("Delivery performance",[
+          ["Before · on time",onTime(before,round.beforeDue),num(onTime(before,round.beforeDue))+" units"],
+          ["After · on time",onTime(after,round.afterDue),num(onTime(after,round.afterDue))+" units","after"],
+          ["After · late",late(after,round.afterDue),num(late(after,round.afterDue))+" units","delay"],
+        ],o.qty,"Forecast units relative to the original delivery promise")+
+        recoveryChart("Estimated route cost",[
+          ["Original",before.cost,money(before.cost)],
+          ["Replacement",after.cost,money(after.cost),"after"],
+        ],Math.max(before.cost,after.cost),"USD, including procurement, production, handling and transport")+'</div>';
+    }
+    body+=table(["KPI","Accepted before withdrawal","Current recovery"],[
+      ["Material commitments",esc(sourcing(before)),after?esc(sourcing(after)):"Pending"],
+      ["Procurement cost",money(before.fees[0]),after?money(after.fees[0]):"—"],
+      ["Transport cost",money(before.fees[3]),after?money(after.fees[3]):"—"],
+      ["Warehouse → carrier",esc(before.warehouse+" → "+before.carrier),after?esc(after.warehouse+" → "+after.carrier):"Awaiting award"],
+      ["Estimated dispatch / delivery",esc(round.beforeDue?time(round.beforeDispatch)+" / "+time(round.beforeDue):dispatch(before)+" / "+date(before.speed)),
+       after?esc(round.afterDue?time(round.afterDispatch)+" / "+time(round.afterDue):dispatch(after)+" / "+date(after.speed)):"—"],
+      ["Modeled reliability",pct(before),pct(after)],
+      ["Projected on-time / late units",num(onTime(before,round.beforeDue))+" / "+num(late(before,round.beforeDue)),
+       after?num(onTime(after,round.afterDue))+" / "+num(late(after,round.afterDue)):"—"],
+      ["Uncommitted units",0,after?0:num(o.qty-o.reserved)],
+      ["Eligible replacement quotes","—",after?num(round.rebidCount):"Pending"],
+    ])+
+      '<h3>Material capacity reconciliation</h3>'+
+      table(["Movement","Supplier","Units","Free before","Free after"],[
+        ...round.released.map(part=>["Released",esc(part.supplier),part.qty,part.before,part.after]),
+        ...(round.recommitted||[]).map(part=>["Committed",esc(part.supplier),part.qty,part.before,part.after]),
+      ]);
+    if(o.recoveryRounds.length>1){
+      body+='<h3>Earlier withdrawals</h3>'+table(["Supplier","Replacement","Recovery time"],o.recoveryRounds.slice(0,-1).map(earlier=>[
+        esc(earlier.supplier),esc(sourcing(earlier.after)),seconds(earlier.withdrawnAt,earlier.committedAt).toFixed(2)+" s",
+      ]));
+    }
+  }
+  return panel("Supplier withdrawal and recovery",'<div class="pad">'+body+'</div>',actions?'<div class="row-actions">'+actions+'</div>':"");
+}
+function handoffButton(order,role){
+  const assignment={materials:"Factory",produce:"Factory",receive:"Warehouse",dispatch:"Warehouse",deliver:"Retailer"};
+  const assignee=assignment[order.agent_phase];
+  return order.supervised&&!order.hold&&assignee&&(!role||role===assignee)
+    ? button(steps[stages.indexOf(order.stage)],"confirm_handoff") : "";
+}
+function orderDetail(id){
+  const o=db.orders.find(x=>x.id===id);
+  if(!o)return empty("Order unavailable","Open the My orders to select an existing order.");
+  const allocations=db.purchases.filter(p=>p.order_id===id);
+  const cost=allocations.reduce((s,p)=>s+p.qty*p.cents,0);
+  let actions="";
+  if(o.hold)actions=button("Resolve hold","release");
+  else if(!["Delivered","Unfulfilled"].includes(o.stage))actions=handoffButton(o)+
+    (o.agent_phase?button("Pause order","hold","secondary"):
+      button("Delegate to agents","delegate")+button(steps[stages.indexOf(o.stage)],"advance")+button("Place on hold","hold","secondary"));
+  const metric=(label,value)=>'<div><small>'+label+'</small><b>'+esc(value)+'</b></div>';
+  return '<a class="crumb-back" href="#orders">← My orders</a>'+heading("Retailer order",o.customer,o.id+" · "+time(o.created),stateTag(o))+
+    roleLinks(o)+recoveryPanel(o)+decisionPanel(o)+evidencePanel(o)+'<div class="detail-grid stack">'+panel("Fulfillment",'<div class="pad">'+(o.hold?'<p class="notice">On hold · '+esc(o.hold)+'</p>':'')+'<div class="metrics">'+
+      metric("Control",o.supervised?"Agent sourcing · operator confirmations":o.agent_phase?"Simulation":"Operator")+metric("SKU",o.sku)+metric("Ordered",o.qty)+metric("Reserved",o.reserved)+metric("Build quantity",o.build)+
+      (o.release_at?metric("Scheduled release",time(o.release_at)):"")+(o.first_due?metric("Original delivery promise",time(o.first_due)):"")+
+      (o.current_due?metric("Current delivery estimate",time(o.current_due)):"")+(o.dispatch_due?metric("Expected dispatch",time(o.dispatch_due)):"")+
+      (o.delivered_at?metric("Delivery confirmed",time(o.delivered_at)):"")+'</div><p>Current stage · <b>'+esc(o.stage)+'</b></p>'+(o.tracking?'<p>Carrier · '+esc(o.carrier)+'<br>Tracking · '+esc(o.tracking)+'</p>':'')+'<div class="row-actions">'+actions+'</div></div>')+
+    panel("Material allocations",allocations.length?table(["Supplier","Units","Cost"],allocations.map(p=>[esc(p.supplier),num(p.qty),money(p.qty*p.cents)]))+'<div class="pad">Procurement total · <b>'+money(cost)+'</b></div>':empty("No purchased material","Allocations appear when the factory sources a shortfall."))+'</div><div class="stack">'+panel("Order history",events(db.events.filter(e=>e.order_id===id).reverse()))+'</div>';
+}
+function inventory(){
+  return heading("Warehouse","Inventory","Manage finished stock available for allocation.",button("＋  Add product","product"))+panel("Product balances",db.products.length?table(["SKU","Product","Available","Reserved",""],db.products.map(p=>['<span class="mono">'+esc(p.sku)+'</span>',esc(p.name),num(p.stock),num(db.orders.filter(o=>o.sku===p.sku).reduce((s,o)=>s+o.reserved,0)),button("Receive stock","receive","secondary",'data-sku="'+esc(p.sku)+'"')])):empty("Register your first product","Enter a SKU, product name and the finished units on hand."))+
+    panel("Inventory activity",events(db.events.filter(e=>!e.order_id&&e.recipient==="Warehouse").slice(0,20)));
+}
+function suppliers(){
+  return heading("Procurement","Supplier offers","Maintain the material quantities and terms available to the factory.",button("＋  Add offer","offer"))+
+    panel("Sourcing offers",db.offers.length?table(["Supplier","SKU","Free material","Unit price","Lead time","Reliability",""],db.offers.map(o=>[esc(o.supplier),esc(o.sku),num(o.available),money(o.cents),o.days+" days",o.reliability+"%",button("Edit","offer","secondary",'data-offer="'+o.id+'"')])):empty("No sourcing offers","Add an offer for a registered SKU. The factory compares price, lead time and reliability when stock is short."));
+}
+function route(){
+  const [key,id]=location.hash.slice(1).split("/");
+  if(key==="carrier")return ["orders",id];
+  return [Object.hasOwn(routes,key)?key:"coordinator",id];
+}
+function render(){
+  if(!db)return;
+  const [key,id]=route();
+  $("#crumb").textContent=routes[key];document.title="SupplyChainAI | "+routes[key];
+  document.querySelectorAll("nav a").forEach(a=>{const active=a.hash==="#"+key;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  resizeMap?.disconnect();
+  const pages={architecture:systemView,...Object.fromEntries(Object.keys(roleObjectives).map(k=>[k,()=>agentView(k,id)])),customers:demandView,overview,orders:id?()=>orderDetail(id):orderDesk,inventory,suppliers};
+  const expanded=view.dataset.orderId===id && view.querySelector(".rankings")?.open;
+  const sameOrder = Boolean(id && view.dataset.orderId === id);
+  const openPlans=sameOrder ? [...view.querySelectorAll(".plan-toggle[aria-expanded=true]")].map(b=>b.dataset.rank) : [];
+  const openEvidence = sameOrder ? [...view.querySelectorAll(".evidence[open]")].map(el=>el.dataset.details) : [];
+  const input = document.activeElement;
+  const selection = sameOrder && input?.id === "route-question" ? [input.selectionStart,input.selectionEnd] : null;
+  const oldScroll=Array.from(view.querySelectorAll(".table-wrap"),x=>x.scrollLeft);
+  const keep=view.dataset.address===location.hash;
+  view.innerHTML=pages[key]();view.dataset.address=location.hash;
+  if(keep)view.querySelectorAll(".table-wrap").forEach((x,i)=>x.scrollLeft=oldScroll[i]||0);
+  for (const section of view.querySelectorAll(".evidence")) section.open=openEvidence.includes(section.dataset.details);
+  if (selection && $("#route-question")) {
+    $("#route-question").focus({preventScroll:true});
+    $("#route-question").setSelectionRange(...selection);
+  }
+  view.dataset.orderId=id || "";
+  for(const rank of openPlans){
+    const button=view.querySelector('.plan-toggle[data-rank="'+rank+'"]');
+    if(button)togglePlanDetails(button,true);
+  }
+  if(expanded && view.querySelector(".rankings"))view.querySelector(".rankings").open=true;
+  const canvas=$("#network");
+  if(canvas){attachNetwork(canvas);}
+  if(keep&&["provider","direction"].includes(input?.id))document.getElementById(input.id)?.focus({preventScroll:true});
+}
+function signal(online){
+  $("#connection").textContent=online?"Connected · SQLite":"Server disconnected";
+  $("#connection").classList.toggle("off",!online);
+}
+async function request(url,data){
+  const options=data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)};
+  let response;
+  try{response=await fetch(url,{...options,cache:"no-store"});}
+  catch{throw Error("Cannot reach the operations server. Reopen Launch.cmd and retry.");}
+  const result=await response.json();
+  if(!response.ok)throw Error(result.error||"The operation could not be completed.");
+  return result;
+}
+async function refresh(){
+  const version=++refreshVersion;
+  try{const next=await request("/api/state");if(version!==refreshVersion)return;db=next;signal(true);
+    if(feedCursor===null)feedCursor=db.events[0]?.seq||0;
+    if(!modal.open && !["search","filter"].includes(document.activeElement?.id))render();
+    else if(!view.querySelector("form,section"))render();
+  }
+  catch(e){signal(false);if(!db)view.innerHTML=panel("Workspace unavailable",'<div class="pad">Start the operations server with Launch.cmd. '+button("Retry","refresh","secondary")+'</div>');else notify("Connection lost. Refresh to reconnect.");}
+}
+function notify(text){const toast=$("#toast");toast.textContent=text;toast.hidden=false;clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.hidden=true,4500);}
+const field=(key,label,type="text",value="",attrs="")=>'<div class="field"><label for="f-'+key+'">'+label+'</label><input id="f-'+key+'" name="'+key+'" type="'+type+'" value="'+esc(value)+'" required '+attrs+'></div>';
+const whole=(key,label,value=0,min=0,max=1000000)=>field(key,label,"number",value,'step="1" min="'+min+'" max="'+max+'"');
+const skuSelect=(selected="",locked=false)=>'<div class="field"><label for="f-sku">Product</label><select id="f-sku" name="sku" required>'+db.products.filter(p=>!locked||p.sku===selected).map(p=>'<option value="'+esc(p.sku)+'" '+(p.sku===selected?"selected":"")+'>'+esc(p.name)+' · '+esc(p.sku)+'</option>').join("")+'</select></div>';
+function openForm(action,target){
+  if(action==="offer"&&!db.products.length){location.hash="inventory";notify("Register a product first.");action="product";}
+  if(action==="order"&&!db.products.length){location.hash="inventory";notify("Register a product before placing an order.");action="product";}
+  editing={action};retryRequest=null;
+  let title,html,save;
+  if(action==="withdraw_supplier"){
+    const order=db.orders.find(o=>o.id===route()[1]);
+    const commitments=db.purchases.filter(part=>part.order_id===order?.id);
+    if(order?.agent_phase!=="materials"||!commitments.length){notify("There is no active material award to withdraw.");return;}
+    editing.order=order.id;
+    editing.expected_award=order.awardVersion??0;
+    title="Withdraw an accepted supplier";
+    save="Withdraw and renegotiate";
+    html='<p class="muted">The Coordinator will cancel the original route, release its unreceived material commitments and seek replacement bids.</p>'+
+      '<div class="field"><label for="f-offer-id">Awarded supplier</label><select name="offer_id" id="f-offer-id">'+
+      commitments.map(part=>'<option value="'+part.id+'">'+esc(part.supplier)+' · '+num(part.qty)+' committed units</option>').join("")+
+      '</select></div>';
+  }
+  if(action==="delegate"){const o=db.orders.find(o=>o.id===route()[1]);editing.order=o.id;editing.expected=o.stage;editing.supervised=true;title="Delegate this order";save="Start agents";html="<p>Agents will coordinate the remaining sourcing. Operators confirm physical handoffs.</p>";}
+  if(action==="product"){title="Register product";save="Add product";html=field("sku","SKU","text","","maxlength=40")+field("name","Product name","text","","maxlength=100")+whole("quantity","Opening finished stock");}
+  if(action==="receive"){title="Receive finished stock";save="Post receipt";html=skuSelect(target.dataset.sku,true)+whole("quantity","Units received",1,1);}
+  if(action==="order"){
+    const key=route()[0], role=routes[key];
+    editing.origin_role=["Factory","Warehouse","Supplier"].includes(role)?role:"Retailer";
+    editing.autonomous=true;
+    editing.supervised=true;
+    title="Create order";save="Submit order";
+    html=field("customer","Requesting participant","text",selectedProvider[key]||storeName,"maxlength=100")+
+      skuSelect()+whole("quantity","Units ordered",1,1)+preferenceFields();
+  }
+  if(action==="offer"){
+    const o=db.offers.find(x=>x.id===Number(target.dataset.offer));
+    title=o?"Edit supplier terms":"Add supplier offer";save="Save offer";
+    html=field("supplier","Supplier name","text",o?.supplier??"",o?"readonly":"maxlength=100")+
+      skuSelect(o?.sku,!!o)+whole("available","Free material units (excludes allocations)",o?.available??0)+field("price","Price per material unit (USD)","number",o?(o.cents/100).toFixed(2):"","min=.01 max=1000000 step=.01")+whole("days","Lead time in days",o?.days??1,1,1000)+whole("reliability","Reliability (%)",o?.reliability??100,0,100);
+  }
+  if(action==="market_demand"){
+    title="Apply demand spike";save="Record demand";
+    html='<div class="field"><label for="f-sku">Shelf product</label><select name="sku" id="f-sku">'+
+      db.market.shelves.map(s=>'<option value="'+esc(s.sku)+'">'+esc(s.name)+'</option>').join("")+'</select></div>'+
+      whole("quantity","Units requested",12,1,10000);
+  }
+  if(["advance","confirm_handoff","hold","release"].includes(action)){
+    const order=db.orders.find(o=>o.id===route()[1]);if(!order)return;
+    editing.order=order.id;editing.expected=order.stage;
+    title=action==="hold"?"Place order on hold":action==="release"?"Resolve order hold":steps[stages.indexOf(order.stage)];
+    save=action==="advance"&&order.stage===stages[0]?"Retry planning":"Confirm";
+    html='<p class="muted">'+esc(order.id)+' · '+esc(order.customer)+' · '+num(order.qty)+' units</p>';
+    if(action==="hold"||action==="release")html+=field("note",action==="hold"?"Issue or reason":"Resolution","text","","maxlength=300");
+    else if(order.stage===stages[4])html+=field("carrier","Carrier","text",db.decisions[order.id]?.ranked[0]?.carrier||"","maxlength=100")+field("tracking","Tracking or dispatch reference","text","","maxlength=100");
+    else html+='<p>'+esc(({"Awaiting stock":"Recheck finished stock and supplier availability.","Awaiting materials":"Confirm that all allocated materials have physically reached the factory.","In production":"Confirm the factory has completed the required units.","Awaiting warehouse receipt":"Confirm the finished units have arrived at the warehouse.","In transit":"Confirm the retailer has received the full order."})[order.stage])+'</p>';
+  }
+  $("#modal-title").textContent=title;$("#fields").innerHTML=html;$("#save").textContent=save;$("#form-error").textContent="";if(action==="order"){
+    const key=Object.keys(db.profiles||{}).find(sameStore);
+    if(key)populateWeights(db.profiles[key]);
+  }
+  modal.showModal();
+}
+document.addEventListener("click",async e=>{
+  const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;search="";}
+  const target=e.target.closest("[data-do]");
+  if(target?.dataset.do==="export_legacy"){
+    const url=URL.createObjectURL(new Blob([store.getItem("supplychain-six-v1")],{type:"application/json"}));
+    const link=document.createElement("a");
+    link.href=url;link.download="previous-browser-simulation.json";link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    return;
+  }
+  if(target && ["market_start","market_stop"].includes(target.dataset.do)){
+    target.disabled=true;
+    try{
+      await request("/api/commands",{action:target.dataset.do,request_id:crypto.randomUUID()});
+      await refresh();
+    }catch(error){notify(error.message);target.disabled=false;}
+    return;
+  }
+  if(target){if(target.dataset.do==="refresh")refresh();else openForm(target.dataset.do,target);}
+  if(e.target.closest(".close")&&!busy)modal.close();
+});
+view.addEventListener("change",e=>{if(["store-switch","retailer-participant"].includes(e.target.id)){storeName=e.target.value;store.setItem("supplychain-retailer",storeName);flight=null;flightQueue=[];latestMessage=null;render();}});
+form.addEventListener("input",e=>{if(["cost","speed","reliability"].includes(e.target.name))weightSummary();});
+form.addEventListener("change",e=>{
+  if(e.target.id==="priority-preset" && priorityPresets[e.target.value])populateWeights(priorityPresets[e.target.value]);
+  if(e.target.name==="customer" && $("#priority-preset")){
+    const key=Object.keys(db.profiles||{}).find(k=>k.toLowerCase()===e.target.value.trim().toLowerCase());
+    if(key)populateWeights(db.profiles[key]);
+  }
+});
+modal.addEventListener("cancel",e=>{if(busy)e.preventDefault();});
+form.addEventListener("submit",async e=>{
+  e.preventDefault();if(busy)return;
+  const data={...editing,...Object.fromEntries(new FormData(form))};
+  ["quantity","available","days","reliability","offer_id"].forEach(k=>{if(k in data)data[k]=Number(data[k]);});
+  if("price" in data){data.cents=Math.round(Number(data.price)*100);delete data.price;}
+  if(data.action==="order"){
+    data.preferences=weightSummary();
+    if(Object.values(data.preferences).reduce((sum,n)=>sum+n,0)!==100){$("#form-error").textContent="The three weights must total 100%.";return;}
+    for(const k of Object.keys(data.preferences))delete data[k];
+  }
+  const fingerprint=JSON.stringify(data);
+  if(retryRequest?.fingerprint!==fingerprint)retryRequest={fingerprint,id:crypto.randomUUID()};
+  data.request_id=retryRequest.id;
+  busy=true;$("#save").disabled=true;$("#form-error").textContent="";
+  try{
+    const result=await request("/api/commands",data);modal.close();
+    if(data.action==="withdraw_supplier")routeQuestions.delete(data.order);
+    if(data.customer&&(!data.origin_role||data.origin_role==="Retailer")){storeName=data.customer.trim();store.setItem("supplychain-retailer",storeName);}
+    await refresh();
+    if(result.order)location.hash=(data.origin_role&&data.origin_role!=="Retailer"?data.origin_role.toLowerCase():"orders")+"/"+result.order;
+    notify("Saved to workspace.");
+  }catch(err){$("#form-error").textContent=err.message;await refresh();}
+  finally{busy=false;$("#save").disabled=false;}
+});
+view.addEventListener("click", e=>{
+  const button=e.target.closest(".plan-row")?.querySelector(".plan-toggle");
+  if(button && (e.target.closest("button") || !window.getSelection()?.toString())){
+    togglePlanDetails(button,button.getAttribute("aria-expanded")!=="true");
+  }
+});
+view.addEventListener("input",e=>{
+  if(e.target.id==="route-question"){
+    const id=e.target.form.dataset.order;
+    const state=routeQuestions.get(id)||{};
+    state.draft=e.target.value;
+    routeQuestions.set(id,state);
+  }
+  if(e.target.id==="search"){search=e.target.value;$("#order-results").innerHTML=orderTable(filteredOrders());}});
+view.addEventListener("change",e=>{if(e.target.id==="filter"){filter=e.target.value;$("#order-results").innerHTML=orderTable(filteredOrders());}});
+view.addEventListener("submit",async e=>{
+  if(e.target.id==="route-ask"){e.preventDefault();await askRoute(e.target);return;}
+
+});
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
+window.addEventListener("focus",()=>{if(!modal.open&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))refresh();});
+let refreshVersion=0, feedCursor=null;
+view.innerHTML='<p class="loading">Connecting to workspace…</p>';refresh();
+
+</script></body></html>

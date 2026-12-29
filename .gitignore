@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+.playwright-cli/
+.env
+data/*.sqlite3*

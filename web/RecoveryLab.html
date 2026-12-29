@@ -1,0 +1,80 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SupplyChainAI • Recovery lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",Arial;color:#173647;background:#eef3f5}header{background:#092d39;color:white}main,header>div{max-width:1190px;margin:auto;padding:20px 28px}header>div,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}strong{font-size:22px;letter-spacing:-.8px}strong span{color:#66e2b9}nav button{color:#cfe5e8;background:transparent}nav .active{background:#255260;color:white}h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:19px;margin-bottom:10px}small,label,p{color:#526b79}small,label{font-size:13px}label{display:block;font-weight:600}button,select,input{font:inherit;border:1px solid #cddce0;border-radius:8px;padding:10px 13px;background:white;color:inherit}button{cursor:pointer;font-weight:600;border:0;background:#e7eff2}button:hover{filter:brightness(.93)}button:focus-visible{outline:3px solid orange}button.primary{background:#006b5d;color:white}button.alert{color:#9b3418;background:#ffede2}section{background:white;border:1px solid #dce6ea;border-radius:14px;padding:20px;margin-top:16px}.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:16px}.controls{display:flex;gap:14px;align-items:end;flex-wrap:wrap}input,select{display:block;width:100%;margin-top:5px;font-size:15px;color:#173647}input{width:115px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:11px 6px;border-bottom:1px solid #e7edf0}td:first-child,th:first-child{text-align:left}th{color:#627684;font-size:12px}tr.win{background:#e1f6ee;color:#006150;font-weight:bold}.kpi{display:flex;justify-content:space-between;gap:10px;margin:15px 0}.kpi b{display:block;font-size:28px;letter-spacing:-1px}.log{border-left:2px solid #c9e5de;padding:0 0 14px 16px;margin-left:5px;position:relative}.log:before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;background:#008470;border-radius:50%}.log b{color:#007565;font-size:12px;letter-spacing:1px}.track{height:9px;background:#e5edf1;border-radius:8px;overflow:hidden;margin:5px 0 14px}.track i{display:block;height:100%;background:#00957e}.note{margin-top:14px;color:#285767;background:#f2f7fa;padding:12px;border-radius:8px}.plot{display:flex;align-items:end;gap:3%;height:190px;margin:30px 0 38px}.plot div{width:12%;text-align:center;background:#178d80;border-radius:5px 5px 0 0;position:relative}.plot span,.plot b{position:absolute;left:0;width:100%;bottom:-25px}.plot b{bottom:100%}footer{margin:18px 0;font-size:13px;color:#536976}section{overflow:auto}a{color:#007469}@media(max-width:850px){.grid{display:block}main,header>div{padding:13px}section{padding:14px}.kpi b{font-size:22px}nav{gap:3px}button{padding:9px}h1{font-size:26px}}
+</style>
+<header><div><strong>SupplyChain<span>AI</span></strong><nav><button onclick="tab(0)">Recovery lab</button><button onclick="tab(1)">Demand forecast</button><button onclick="tab(2)">Experiments</button><a href="Forecast.html" style="color:#98edcd">Supply and demand plan</a></nav></div></header>
+<main><div id="lab"><div class=row><div><h1>Factory allocation</h1><p>Freshway Market orders rice in 1 kg packs. Each factory offers one batch.</p></div><button onclick="resetLab()">Reset run</button></div>
+<section class=controls>
+<label>Base order<input id=q type=number min=1 max=300 value=70></label><label>Due in days<input id=d type=number min=1 max=10 value=4></label><label>Delta capacity<input id=cap type=number min=0 max=150 value=65></label>
+<label>Scenario<select id=ev><option>Normal</option><option>Delta outage</option><option>Nile delay</option><option>Demand surge</option></select></label>
+<button class=primary onclick="draw()">Run negotiation</button><button class=alert onclick="el('ev').selectedIndex=1;draw()">Stop Delta</button></section>
+<div id=out></div></div><div id=research hidden></div>
+<footer>Offline simulation. All demand, prices and delivery times are synthetic. Runs leave the order database unchanged. <a id=back href="/" hidden>Return to operations</a></footer></main>
+<script>
+const names=['Delta','Nile','Cairo'],policies=['Fixed supplier','Lowest price','Deadline first'],events=['Normal','Delta outage','Nile delay','Demand surge'],week=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let seed=28;function noise(){seed=seed*16807%2147483647;return seed/2147483647}
+const history=Array.from({length:84},(_,i)=>Math.round(38+i*.23+[0,2,1,4,13,18,6][i%7]+noise()*10-5));
+function forecast(h){
+ let n=h.length,x=h.map((v,i)=>[1,i/84,...Array.from({length:6},(_,k)=>+(i%7===k+1))]);
+ let a=x[0].map((_,i)=>[...x[0],0].map((_,j)=>x.reduce((v,r,k)=>v+r[i]*(j===8?h[k]:r[j]),0)));
+ for(let i=0;i<8;i++){let d=a[i][i];a[i]=a[i].map(v=>v/d);a.forEach((r,k)=>{if(k!==i)a[k]=r.map((v,j)=>v-r[i]*a[i][j])})}
+ return [h[n-7],h.slice(-7).reduce((a,b)=>a+b)/7,a[0][8]+n/84*a[1][8]+(n%7?a[1+n%7][8]:0)]
+}
+const tests=history.slice(56).map((actual,i)=>[i+57,actual,...forecast(history.slice(0,i+56))]);
+const metrics=[0,1,2].map(j=>{let e=tests.map(r=>Math.abs(r[j+2]-r[1]));return [e.reduce((a,b)=>a+b)/28,Math.sqrt(e.reduce((a,b)=>a+b*b,0)/28)]})
+function factory(i,event,limit){
+ let capacity=[65,40,45][i],days=[4,2,1][i],price=[8,10,13][i];
+ if(i===0)capacity=event===1?0:limit;
+ if(i===1&&event===2)days+=4;
+ return {capacity,days,price}
+}
+function plan(q,d,event,limit=65){
+ let bids=names.map((_,i)=>factory(i,event,limit)),need=event===3?Math.ceil(q*1.6):q;
+ let results=[[0],[0,1,2],[0,1,2].sort((i,j)=>Number(bids[i].days>d)-Number(bids[j].days>d)||bids[i].price-bids[j].price)].map(order=>{
+ let remaining=need,cost=0,onTime=0,awards=[0,0,0],eta=0;
+ for(let i of order){let b=bids[i],u=Math.min(remaining,b.capacity);awards[i]=u;remaining-=u;cost+=u*b.price;if(u){eta=Math.max(eta,b.days);if(b.days<=d)onTime+=u}}
+ return {awards,cost,onTime,remaining,eta,late:need-remaining-onTime}
+ });return {bids,need,results}
+}
+let trials=[];
+for(let event=0;event<4;event++)for(let d=1;d<=5;d++)for(let q=20;q<=100;q+=5){
+ let {need,results}=plan(q,d,event);results.forEach((r,i)=>trials.push([events[event],q,d,need,policies[i],...r.awards,r.onTime,r.late,r.remaining,r.cost]))
+}
+function summary(event){return policies.map(p=>{let rows=trials.filter(r=>r[4]===p&&(!event||r[0]===event)),sum=i=>rows.reduce((a,r)=>a+r[i],0);return [rows.length,sum(3),sum(8),sum(10),sum(11),100*sum(8)/sum(3),sum(11)/(sum(3)-sum(10))]})}
+const el=id=>document.getElementById(id),fix=v=>v.toFixed(2);
+if(location.protocol==='http:')el('back').hidden=false;
+function table(head,rows,win=-1){return '<table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(win===i?'win':'')+'">'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function bars(a){return a.map(([label,v])=>'<div class=row><span>'+label+'</span><b>'+v.toFixed(1)+'%</b></div><div class=track><i style="width:'+v+'%"></i></div>').join('')}
+let timer,feed=[],at=0;
+function step(){clearTimeout(timer);if(at<feed.length){let [a,b]=feed[at++];el('trace').innerHTML+='<div class=log><b>'+a+'</b><div>'+b+'</div></div>';el('next').disabled=at===feed.length;el('play').textContent=at===feed.length?'Replay':'Play all'}}
+function play(){if(at===feed.length){at=0;el('trace').innerHTML=''}step();if(at<feed.length)timer=setTimeout(play,850)}
+function resetLab(){el('q').value=70;el('d').value=4;el('cap').value=65;el('ev').selectedIndex=0;draw()}
+function draw(){
+ clearTimeout(timer);for(let i of ['q','d','cap']){let x=el(i);x.value=Math.max(+x.min,Math.min(+x.max,Math.round(+x.value)))}
+ let q=+el('q').value,d=+el('d').value,e=el('ev').selectedIndex,c=+el('cap').value,{bids,need,results:r}=plan(q,d,e,c),a=r[2],b=r[1],before=plan(q,d,0,c).results[2];
+ let split=x=>x.awards.map((v,i)=>v?names[i]+' '+v:'').filter(Boolean).join(' + ')||'No award';
+ feed=[['RETAILER / REQUEST','Send '+need+' packs by day '+d+'.'],...bids.map((x,i)=>[names[i].toUpperCase()+(x.capacity?' / PROPOSE':' / REFUSE'),x.capacity?x.capacity+' packs at $'+x.price+' each, day '+x.days+'.':'No capacity available.']),['COORDINATOR / AWARD',split(a)+'. '+(a.remaining?a.remaining+' still needed.':'All packs assigned.')],['RETAILER / REVIEW',a.onTime+' on time, '+a.late+' late, '+a.remaining+' unfilled.']];
+ el('out').innerHTML='<div class=grid><div><section><div class=row><h2>'+events[e]+' · '+need+' packs due by day '+d+'</h2></div><p>Deadline first allocates to <b>'+split(a)+'</b>.</p><div class=kpi>'+[['On time',a.onTime+'/'+need],['Late',a.late],['Unfilled',a.remaining],['Total cost','$'+a.cost]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+'</b></div>').join('')+'</div>'+table(['Factory','Capacity','Unit cost','Arrival','Award'],bids.map((x,i)=>[names[i],x.capacity||'Offline','$'+x.price,x.capacity?'Day '+x.days+(x.days>d?' (late)':''):'—',a.awards[i]]))+'<div class=note>'+(e?'Normal plan was '+split(before)+' for $'+before.cost+'. ':'')+(e===3?'Demand rose 60%. ':'')+(e===2?'Nile needs four extra days. ':'')+(a.onTime-b.onTime)+' extra packs arrive on time for $'+(a.cost-b.cost)+' more than lowest price.'+(a.remaining?' Increase capacity or reduce the order.':a.late?' Extend the deadline to day '+a.eta+' to cover the last batch.':'')+'</div></section><section><h2>Same order, three policies</h2>'+table(['Policy','On time','Late','Unfilled','Cost'],r.map((x,i)=>[policies[i],x.onTime,x.late,x.remaining,'$'+x.cost]),2)+'</section></div><section><div class=row><h2>Agent messages</h2><button id=play onclick="play()">Play all</button><button id=next onclick="step()">Step</button></div><p>Replay the decision one message at a time.</p><br><div id=trace></div></section></div>';at=0;play()
+}
+function csv(k){let a=k?[['day','actual','last_week','mean7','regression'],...tests]:[['scenario','base','deadline','requested','policy','Delta','Nile','Cairo','on_time','late','unfilled','cost'],...trials];let l=document.createElement('a');l.href=URL.createObjectURL(new Blob([a.map(x=>x.join(',')).join('\n')],{type:'text/csv'}));l.download=k?'forecasts.csv':'experiments.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000)}
+function tab(t){
+ document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===t?'active':'');el('lab').hidden=!!t;el('research').hidden=!t;
+ if(!t)return;
+ let avg=week.map((_,i)=>history.filter((v,j)=>j%7===i).reduce((a,b)=>a+b)/12),f=forecast(history);
+ el('research').innerHTML=t===1?'<h1>Rice demand forecast</h1><p>84 simulated days with weekly seasonality, rising demand and random noise.</p><div class=grid><section><h2>Average packs sold by weekday</h2><div class=plot>'+avg.map((v,i)=>'<div style="height:'+v*1.4+'%"><b>'+v.toFixed(1)+'</b><span>'+week[i]+'</span></div>').join('')+'</div><p>Saturday has the highest mean. A weekly average hides this peak.</p></section><section><h2>Day 85 forecast</h2><h1>'+Math.round(f[2])+' packs</h1><p>Linear regression uses the day number and weekday. This example assumes zero stock on hand.</p><br><button class=primary onclick="resetLab();el(\'q\').value=Math.round(forecast(history)[2]);tab(0);draw()">Order forecast quantity</button></section></div><section><div class=row><h2>Next-day prediction error in packs</h2><button onclick="csv(1)">Export forecasts</button></div>'+table(['Model','Mean absolute error','Root mean square error','Day 85'],metrics.map(([m,r],i)=>[['Last week','7-day mean','Linear regression'][i],fix(m),fix(r),fix(f[i])]),2)+'<p class=note>Each forecast uses only preceding days. We start with 56 days and evaluate days 57–84. Lower error is better. The generator favors a linear trend with weekday effects.</p></section>':
+ '<div class=row><h1>Policy experiments</h1><button onclick="csv(0)">Export 1,020 results</button></div><p>340 identical cases per policy. Orders range from 20 to 100 in steps of five, with deadlines of one to five days.</p><section>'+table(['Policy','On time / requested','Unfilled','Total cost','Cost per supplied pack'],summary().map(([n,q,o,u,c,r,v],i)=>[policies[i],o+' / '+q,u,'$'+c,'$'+fix(v)]),2)+'<p class=note>Fixed supplier uses Delta only. Lowest price fills from cheapest first. Deadline first takes on-time bids first, then sorts each group by price. Late packs still cost money. Unfilled packs incur no fee.</p></section><div class=grid><section><h2>On-time share of requested packs</h2>'+bars(summary().map((r,i)=>[policies[i],r[5]]))+'<p>Both flexible policies leave 210 packs unfilled. The extra spend changes arrival times.</p></section><section><h2>Deadline first by scenario</h2>'+bars(events.map(e=>[e,summary(e)[2][5]]))+'</section></div>'
+}
+const forecastOrder = new URLSearchParams(location.search);
+const forecastQuantity = Number(forecastOrder.get('quantity'));
+const forecastDue = Number(forecastOrder.get('due'));
+if (location.hash === '#planned-order' && Number.isInteger(forecastQuantity) &&
+    forecastQuantity >= 1 && forecastQuantity <= Number(el('q').max) &&
+    Number.isInteger(forecastDue) && forecastDue >= 1 && forecastDue <= Number(el('d').max)) {
+  el('q').value = forecastQuantity;
+  el('d').value = forecastDue;
+  const note = document.createElement('p');
+  note.textContent = 'Order quantity and deadline loaded from the supply and demand plan.';
+  el('out').before(note);
+}
+document.querySelectorAll('input,select').forEach(x=>x.onchange=draw);tab(0);draw()
+</script></html>

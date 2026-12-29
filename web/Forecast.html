@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupplyChainAI | Supply and demand forecast</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#091214;color:#eaf2ef;font:15px/1.55 "Segoe UI",sans-serif;color-scheme:dark}
+header,main{max-width:1120px;margin:auto;padding:18px clamp(16px,4vw,42px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #30413f}
+header strong{font-size:20px;letter-spacing:-.03em}
+a{color:#7af6bd;text-underline-offset:3px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.1;margin:5px 0 12px;letter-spacing:-.04em}
+h2{font-size:19px;margin:0 0 10px}
+p{margin:0 0 12px}
+section,details{background:#101d20;border:1px solid #2a3b3b;border-radius:12px;padding:18px;margin:16px 0}
+summary{cursor:pointer;color:#7af6bd}
+.muted,small{color:#a4b5b4}
+.controls,.legend,.actions{display:flex;flex-wrap:wrap;align-items:end;gap:14px 22px;margin:14px 0}
+.controls label{display:grid;gap:5px;font-weight:600}
+input,select{font:inherit;background:#091514;color:#eaf2ef;border:1px solid #405955;padding:8px 10px;border-radius:6px;max-width:100%}
+input[type=number]{width:115px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.metrics div{border-top:1px solid #3d5551;padding:8px 0}
+.metrics strong{display:block;font-size:23px;font-variant-numeric:tabular-nums}
+.nowrap{white-space:nowrap}
+.scroll{overflow-x:auto}
+table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:9px 10px;border-bottom:1px solid #2a3b3b}
+thead th{color:#a4b5b4;font-weight:600}
+.risk{color:#ffc098}
+canvas{display:block;width:100%;height:290px}
+.legend{font-size:13px;margin:10px 0 0}
+.legend span::before{content:"";display:inline-block;width:21px;margin-right:6px;vertical-align:middle;border-top:3px solid var(--series)}
+.legend .dashed::before{border-top-style:dashed}
+.action{display:inline-block;background:#7af6bd;color:#0e2019;padding:9px 13px;border-radius:7px;text-decoration:none;font-weight:700}
+[hidden]{display:none!important}
+.equation{overflow-wrap:anywhere;font-family:Consolas,monospace}
+@media(max-width:480px){section,details{padding:13px}canvas{height:250px}}
+</style>
+</head>
+<body>
+<header><strong>SupplyChainAI</strong><a id="back" href="index.html">Back to agent workspaces</a></header>
+<main>
+  <h1>Supply and demand forecast</h1>
+  <p class="muted">Rice replenishment simulation. Planning starts at the end of day 84.</p>
+  <section aria-labelledby="plan-heading">
+    <h2 id="plan-heading">Replenishment plan</h2>
+    <div class="controls">
+      <label>Starting stock (packs)<input type="number" id="stock" min="0" max="1000" value="30" required></label>
+      <label>Order lead time (days)<input type="number" id="lead" min="1" max="14" value="3" required></label>
+      <label>Demand scenario<select id="scenario"><option value="normal">Normal demand</option><option value="surge">Demand up 60% on days 88–90</option></select></label>
+    </div>
+    <div class="metrics" id="plan" aria-live="polite"></div>
+    <p class="muted" id="comparison"></p>
+    <div class="actions"><a class="action" id="negotiate" href="RecoveryLab.html">Test this order in the allocation lab</a></div>
+    <p class="muted" id="release-note"></p>
+  </section>
+
+  <section aria-labelledby="chart-heading">
+    <h2 id="chart-heading">Daily demand and baseline inbound supply</h2>
+    <p class="muted">Packs per day. The shaded area contains Ridge forecasts. A daily demand excess draws down stock.</p>
+    <canvas id="chart" role="img" aria-label="Historical and forecast daily demand and baseline inbound supply. Forecast values appear in the table below."></canvas>
+    <div class="legend">
+      <span style="--series:#7af6bd">Demand</span>
+      <span style="--series:#80c6ff">Baseline inbound supply</span>
+      <span class="dashed" id="baseline-key" style="--series:#d0b98e" hidden>Demand before the surge adjustment</span>
+    </div>
+    <div class="scroll"><table><thead><tr><th scope="col">Day</th><th scope="col">Demand</th><th scope="col">Inbound</th><th scope="col">Demand − inbound</th><th scope="col">Projected balance</th></tr></thead><tbody id="projection"></tbody></table></div>
+    <small>A negative balance measures cumulative shortage before any additional order arrives. Supply is a synthetic estimate of inbound finished packs.</small>
+  </section>
+
+  <section aria-labelledby="role-heading">
+    <h2 id="role-heading">Agent perspectives</h2>
+    <label for="perspective">Planning role</label>
+    <select id="perspective">
+      <option value="overview">Retailer</option><option value="coordinator">Coordinator</option>
+      <option value="supplier">Supplier</option><option value="factory">Factory</option>
+      <option value="warehouse">Warehouse</option>
+    </select>
+    <p id="role" style="margin:12px 0 0"></p>
+  </section>
+
+  <section aria-labelledby="benchmark-heading">
+    <h2 id="benchmark-heading">Forecast accuracy</h2>
+    <p class="muted">28 rolling next-day tests per series, days 57–84. Every fit uses only observations available before the test day.</p>
+    <div class="scroll"><table id="metrics"><thead><tr><th scope="col">Series</th><th scope="col">Model</th><th scope="col">MAE (packs)</th><th scope="col">RMSE (packs)</th><th scope="col">WAPE</th><th scope="col">Bias (packs)</th></tr></thead></table></div>
+    <p class="muted" style="margin-top:12px">Lower MAE, RMSE and WAPE indicate lower error. Negative bias means underprediction. Synthetic data shares trend and weekday structure with the fitted model.</p>
+  </section>
+
+  <details>
+    <summary>Inputs and equations</summary>
+    <p>Two synthetic 84-day series use separate seeds, trend slopes and weekday effects. Each Ridge fit uses a scaled day index and six weekday indicators with Monday as the reference.</p>
+    <p class="equation">ŷ = β₀ + β₁ × (day − 1) / 84 + Σ γᵢ × weekdayᵢ</p>
+    <p class="equation">Minimize Σ(y − ŷ)² + 0.25 × (β₁² + Σ γᵢ²)</p>
+    <p class="equation">Balance[d] = Balance[d − 1] + inbound[d] − demand[d]</p>
+    <p>The release deadline equals the first shortage day minus the modeled total lead time. The lot covers the largest projected shortage across seven days if the full lot arrives by the first shortage. The allocation lab tests whether available bids can meet that deadline.</p>
+  </details>
+</main>
+<script src="forecasting.js"></script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const {cutoff, demand, supply, evaluate, plan} = SupplyForecast;
+const params = new URLSearchParams(location.search);
+const perspective = el("perspective");
+if ([...perspective.options].some(option => option.value === params.get("role"))) {
+  perspective.value = params.get("role");
+}
+el("back").href = "index.html#" + (params.get("from") === "system" ? "architecture" : perspective.value);
+
+function dayLabel(day) {
+  return day === null ? "—" : "Day " + day;
+}
+
+const decimal = value => value.toFixed(1);
+el("metrics").insertAdjacentHTML("beforeend", [["Demand", demand], ["Inbound supply", supply]].map(([series, values]) =>
+  "<tbody>" + evaluate(values).map(({name, mae, rmse, wape, bias}, i) =>
+    `<tr>${i === 0 ? `<th scope="rowgroup" rowspan="4">${series}</th>` : ""}
+    <th scope="row">${name}</th><td>${mae.toFixed(2)}</td><td>${rmse.toFixed(2)}</td>
+    <td>${wape.toFixed(2)}%</td><td>${bias.toFixed(2)}</td></tr>`).join("") + "</tbody>"
+).join(""));
+
+function draw(rows, surge) {
+  const canvas = el("chart"), context = canvas.getContext("2d");
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  context.scale(ratio, ratio);
+  const historical = 14;
+  const values = [demand.slice(-historical), supply.slice(-historical)];
+  const max = Math.ceil(Math.max(...values.flat(), ...rows.flatMap(row => [row.requested, row.inbound])) / 20) * 20 + 10;
+  const x = i => 34 + i * (width - 50) / (historical + rows.length - 1);
+  const y = value => 13 + (max - value) / max * (height - 44);
+  const boundary = (x(historical - 1) + x(historical)) / 2;
+  context.fillStyle = "#18302d";
+  context.fillRect(boundary, y(max), width - 12 - boundary, y(0) - y(max));
+  context.font = "11px Segoe UI, sans-serif";
+  for (let i = 0; i <= max; i += 20) {
+    context.beginPath();
+    context.strokeStyle = "#354744";
+    context.moveTo(x(0), y(i));
+    context.lineTo(x(historical + rows.length - 1), y(i));
+    context.stroke();
+    context.fillStyle = "#acbdbc";
+    context.fillText(i, 4, y(i) + 4);
+  }
+  const ticks = width < 450 ? [0, 7, 13, 17, 20] : [0, 3, 7, 10, 13, 16, 20];
+  context.textAlign = "center";
+  for (const i of ticks) context.fillText("D" + (cutoff - historical + i + 1), x(i), height - 11);
+
+  function line(points, start, color, weight, dash = []) {
+    context.beginPath();
+    context.strokeStyle = color;
+    context.lineWidth = weight;
+    context.setLineDash(dash);
+    points.forEach((value, i) => context[i ? "lineTo" : "moveTo"](x(start + i), y(value)));
+    context.stroke();
+  }
+  line(values[0], 0, "#60947a", 2);
+  line(values[1], 0, "#5986a9", 2);
+  if (surge) line(rows.map(row => row.base), historical, "#d0b98e", 2, [5, 4]);
+  line([demand.at(-1), ...rows.map(row => row.requested)], historical - 1, "#7af6bd", 2.5);
+  line([supply.at(-1), ...rows.map(row => row.inbound)], historical - 1, "#80c6ff", 2.5);
+}
+
+function render() {
+  if (![el("stock"), el("lead")].every(input => input.validity.valid)) {
+    el("release-note").textContent = "Enter a whole number for each planning input within its allowed range.";
+    el("negotiate").hidden = true;
+    return;
+  }
+  const opening = el("stock").valueAsNumber;
+  const lead = el("lead").valueAsNumber;
+  const surge = el("scenario").value === "surge";
+  const result = plan(opening, lead, surge);
+  const baseline = plan(opening, lead, false);
+  const spike = plan(opening, lead, true);
+  const {days, neededBy, orderBy, quantity} = result;
+  const totalDemand = days.reduce((total, row) => total + row.requested, 0);
+  const totalSupply = days.reduce((total, row) => total + row.inbound, 0);
+  el("plan").innerHTML = [["First shortage", dayLabel(neededBy)], ["Order by", dayLabel(orderBy)],
+    ["Additional order", quantity + " packs"]].map(([label, value]) =>
+    `<div><small>${label}</small><strong>${value}</strong></div>`).join("");
+  el("comparison").textContent = "Normal demand: " + baseline.quantity + " additional packs, order by " +
+    dayLabel(baseline.orderBy) + ". Demand surge: " + spike.quantity + " additional packs, order by " +
+    dayLabel(spike.orderBy) + ".";
+  el("release-note").textContent = orderBy === null ? "Projected supply and existing stock cover the horizon."
+    : orderBy < cutoff ? "The modeled release deadline has passed. Check faster bids and remaining unmet quantity."
+    : orderBy === cutoff ? "Release today to target the first shortage day."
+    : "The allocation lab starts on the recommended release day and gives suppliers " + lead + " days to deliver.";
+  const negotiate = el("negotiate");
+  negotiate.hidden = !quantity;
+  if (quantity) {
+    const due = neededBy - Math.max(cutoff, orderBy);
+    negotiate.href = "RecoveryLab.html?" + new URLSearchParams({quantity, due}) + "#planned-order";
+  }
+  el("projection").innerHTML = days.map(row =>
+    `<tr><th scope="row" class="nowrap">${row.day} · ${row.weekday}</th><td>${decimal(row.requested)}</td>
+    <td>${decimal(row.inbound)}</td><td>${decimal(row.requested - row.inbound)}</td>
+    <td class="${row.balance < 0 ? "risk" : ""}">${decimal(row.balance)}</td></tr>`).join("");
+
+  const guidance = {
+    overview: `Expected demand across seven days is ${decimal(totalDemand)} packs. Start with ${opening} packs and plan ${quantity} additional packs against the baseline inbound forecast.`,
+    coordinator: quantity ? `Request bids for ${quantity} additional packs by day ${neededBy}. Target release by day ${orderBy} and check how much a feasible bid can deliver on time.`
+      : "Existing coverage meets projected demand throughout the horizon. Review the forecast again as new observations arrive.",
+    supplier: `Plan capacity for up to ${quantity} pack-equivalents of material if the factory builds the entire additional lot. The demonstration assumes one material equivalent per pack.`,
+    factory: `Plan up to ${quantity} additional finished packs if the order cannot use other finished inventory. Existing inbound supply is already included in the retailer projection.`,
+    warehouse: `Projected baseline inbound is ${decimal(totalSupply)} packs across seven days. Without another order, the ending balance is ${decimal(days.at(-1).balance)} packs.`,
+  };
+  el("role").textContent = guidance[perspective.value];
+  el("baseline-key").hidden = !surge;
+  draw(days, surge);
+}
+for (const id of ["stock", "lead", "scenario", "perspective"]) el(id).addEventListener("change", render);
+new ResizeObserver(render).observe(el("chart"));
+render();
+</script>
+</body>
+</html>
