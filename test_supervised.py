@@ -1,8 +1,10 @@
 import tempfile
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from uuid import uuid4
 
 from supplychain import agents, recovery
 from supplychain.operations import Conflict, command, initialize, snapshot
@@ -134,3 +136,79 @@ class SupervisedWorkflowTest(unittest.TestCase):
         self.assertTrue(self.order(oid)["release_at"].startswith(release))
         self.assertFalse(agents.tick(self.db,time.time()+30))
         self.assertEqual(self.order(oid)["reserved"],0)
+
+    def test_concurrent_replenishment_and_case_insensitive_planning_guard(self):
+        release=(datetime.now(timezone.utc).date()+timedelta(days=2)).isoformat()
+        payload=dict(action="replenish",sku="KIT",quantity=90,release_on=release,buyer_deadline=release)
+
+        def submit(customer):
+            data={**payload,"customer":customer,"request_id":uuid4().hex}
+            try:
+                return command(self.db,data)
+            except Conflict:
+                return None
+
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            results=list(workers.map(submit,["Buyer One","  buyer ONE  "]))
+        [winner]=[result for result in results if result]
+        oid=winner["order"]
+        self.assertEqual(history(self.db,"KIT","BUYER one")["blocked_by"]["order"],oid)
+        self.assertEqual(len(snapshot(self.db)["orders"]),1)
+        self.assertIsNotNone(submit("Different Buyer"))
+
+    def test_replenishment_can_resume_after_delivery(self):
+        buyer=dict(sku="KIT",customer="Buyer One",quantity=1)
+        first=self.send("replenish",**buyer)["order"]
+        self.assertEqual(history(self.db,"KIT","Buyer One")["blocked_by"]["order"],first)
+        with self.assertRaises(Conflict):
+            self.send("replenish",**buyer)
+        agents.tick(self.db,time.time()+3)
+        self.send("confirm_handoff",order=first,expected="Ready to dispatch",carrier="Carrier",tracking="TRACK")
+        self.send("confirm_handoff",order=first,expected="In transit")
+        self.assertIsNone(history(self.db,"KIT","Buyer One")["blocked_by"])
+        self.assertNotEqual(self.send("replenish",**buyer)["order"],first)
+
+    def test_unknown_receipt_blocks_replenishment_but_promised_order_is_visible(self):
+        buyer=dict(sku="KIT",customer="Buyer One",quantity=1)
+        order=self.send("order",autonomous=True,supervised=True,**buyer)["order"]
+        self.assertEqual(history(self.db,"KIT","Buyer One")["blocked_by"]["order"],order)
+        with self.assertRaises(Conflict):
+            self.send("replenish",**buyer)
+        agents.tick(self.db,time.time()+3)
+        view=history(self.db,"KIT","buyer ONE")
+        self.assertIsNone(view["blocked_by"])
+        self.assertEqual(view["receipts"],[dict(day=self.order(order)["current_due"][:10],quantity=1)])
+
+    def test_actual_delivery_kpis_use_the_buyer_deadline(self):
+        today=datetime.now(timezone.utc).date()
+        past=(today-timedelta(days=1)).isoformat()
+        future=(today+timedelta(days=1)).isoformat()
+        buyer=dict(sku="KIT",customer="Buyer One",quantity=1,autonomous=True,supervised=True)
+        on_time=self.send("order",buyer_deadline=future,**buyer)["order"]
+        late=self.send("order",buyer_deadline=past,**buyer)["order"]
+        pending=self.send("order",buyer_deadline=past,**buyer)["order"]
+        self.send("order",**buyer)
+        for _ in range(4):
+            agents.tick(self.db,time.time()+3)
+        for oid in (on_time,late):
+            self.send("confirm_handoff",order=oid,expected="Ready to dispatch",carrier="Carrier",tracking="TRACK")
+            self.send("confirm_handoff",order=oid,expected="In transit")
+        result=snapshot(self.db)
+        self.assertEqual(self.order(on_time)["buyer_due_at"],future+"T23:59:59.999+00:00")
+        self.assertEqual(self.order(on_time)["buyer_delivery_status"],"on_time")
+        self.assertEqual(self.order(late)["buyer_delivery_status"],"late")
+        self.assertGreater(self.order(late)["current_due"],self.order(late)["delivered_at"])
+        self.assertEqual(self.order(pending)["buyer_delivery_status"],"overdue")
+        metrics=result["delivery_kpis"]
+        self.assertEqual((metrics["on_time"],metrics["late"],metrics["overdue"],metrics["without_deadline"]),(1,1,1,1))
+        self.assertEqual((metrics["confirmed_with_deadline"],metrics["on_time_rate"]),(2,50))
+
+    def test_invalid_deadline_rolls_back_order_and_release_after_deadline_is_rejected(self):
+        today=datetime.now(timezone.utc).date()
+        buyer=dict(sku="KIT",customer="Buyer One",quantity=1)
+        with self.assertRaisesRegex(ValueError,"YYYY-MM-DD"):
+            self.send("order",buyer_deadline="2026-02-30",**buyer)
+        with self.assertRaisesRegex(ValueError,"scheduled release"):
+            self.send("replenish",buyer_deadline=today.isoformat(),
+                      release_on=(today+timedelta(days=1)).isoformat(),**buyer)
+        self.assertEqual(snapshot(self.db)["orders"],[])

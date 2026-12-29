@@ -110,7 +110,7 @@ Lead uses the latest assigned batch's arrival day × 24 among fully received ord
 
 ## Matched post-award withdrawal benchmark
 
-Open **Withdrawal benchmark** in the dashboard. The [dated trial export](withdrawal_trials.csv) contains 324 rows. It records 60 held-out cases under each of three policies and 36 development cases under each of four settings. The reference run is dated 2026-12-29. The benchmark uses the same modeled supplier economics and route objectives as the operations worker, implemented in JavaScript for reproducible evaluation.
+Open **Withdrawal benchmark** in the dashboard. The [frozen baseline report for 2026-12-29](web/reports/withdrawal-baseline-2026-12-29.html) includes the settings, KPI graphs and the 324-row trial export. It records 60 held-out cases under each of three policies and 36 development cases under each of four settings. The benchmark uses the same modeled supplier economics and route objectives as the operations worker, implemented in JavaScript for reproducible evaluation.
 
 Both policies start with the same accepted incumbent bid, requested quantity, warehouse reservation, shelf inventory, demand path and original promise. The supplier withdraws one modeled hour after acceptance. Fixed sourcing can only accept a fresh bid from the reinstated incumbent. Negotiation considers all suppliers eligible by the bid deadline. Both repeat two-hour bid windows through a common twelve-hour timeout. A replacement covers the entire material shortfall. At timeout, the warehouse releases its finished-stock reservation and the order is recorded as unfilled. The benchmark counts late, duplicate and superseded-round quotes.
 

@@ -4,6 +4,8 @@ const WithdrawalBenchmark = ((routing) => {
   const cutoff = 720;
   const withdrawalMinute = 60;
   const horizon = 240;
+  const development = {split:"train",perScenario:6,seed:211};
+  const validation = {split:"holdout",perScenario:10,seed:487};
   const baseline = {name: "Baseline", window: 120, weights: {cost: 40, speed: 35, reliability: 25}};
   const speeds = {cost: 20, speed: 60, reliability: 20};
   const variants = [baseline, {...baseline, name: "Longer bid window", window: 240},
@@ -178,7 +180,8 @@ const WithdrawalBenchmark = ((routing) => {
   }
 
   function evaluate() {
-    const training = makeCases("train", 6, 211), holdout = makeCases("holdout", 10, 487);
+    const training = makeCases(development.split,development.perScenario,development.seed);
+    const holdout = makeCases(validation.split,validation.perScenario,validation.seed);
     const tuned = variants.map(setting => {
       const rows = training.map(fixture => runCase(fixture, "Negotiation", setting));
       return {setting, summary: summarize(rows), rows};
@@ -221,7 +224,8 @@ const WithdrawalBenchmark = ((routing) => {
     return [keys.join(","),...rows.map(row=>keys.map(key=>quote(row[key])).join(","))].join("\r\n")+"\r\n";
   }
 
-  return {scenarios, baseline, variants, horizon, cutoff, makeCases, runCase, summarize, evaluate, benchmark, csv};
+  return {scenarios, baseline, variants, horizon, cutoff, withdrawalMinute, development, validation,
+    makeCases, runCase, summarize, evaluate, benchmark, csv};
 })(typeof module === "undefined" ? RouteRanking : require("./route-ranking.js"));
 
 if (typeof module !== "undefined") module.exports = WithdrawalBenchmark;

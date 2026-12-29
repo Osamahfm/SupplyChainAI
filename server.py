@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 import sqlite3
 import threading
 import webbrowser
@@ -77,6 +78,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/health":
             return self.json(200, {"service":"SupplyChainAI Operations", "status":"ok",
                                    "workspace":getattr(self.server,"workspace",None)})
+        if re.fullmatch(r"/reports/withdrawal-baseline-\d{4}-\d{2}-\d{2}\.html",path):
+            report = ROOT/"web"/path.lstrip("/")
+            if report.is_file():
+                return self.send_bytes(200,report.read_bytes(),"text/html")
         if path in ASSETS:
             filename, kind = ASSETS[path]
             return self.send_bytes(200, (ROOT/"web"/filename).read_bytes(), kind)

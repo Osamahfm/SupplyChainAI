@@ -8,7 +8,7 @@ from datetime import date, datetime, time as midnight, timezone
 
 from . import routing
 from .knowledge import retrieve
-from .operations import STAGES, Conflict, allocate, connect, event, get_order, integer, now, product, string
+from .operations import STAGES, Conflict, allocate, connect, event, get_order, integer, now, order_intake, product, record_delivery, string
 
 TURN_SECONDS = 2.2
 SUPPLIERS = (("Delta Components", 800, 2, 98, 5), ("Nile Materials", 900, 2, 95, 15),
@@ -36,7 +36,7 @@ def virtual_catalog(db):
                    (name,sku,capacity,cents,days,reliability))
     return sku
 
-def start(db, data):
+def start(db, data, replenishment=False):
     action = data["action"]
     origin_role = data.get("origin_role", "Retailer")
     if origin_role not in ("Retailer","Factory","Supplier","Warehouse","Carrier"):
@@ -77,6 +77,7 @@ def start(db, data):
         oid = "SC-" + uuid.uuid4().hex[:12].upper()
         db.execute("INSERT INTO orders(id,customer,sku,qty,stage,created) VALUES(?,?,?,?,?,?)",
                    (oid,customer,sku,quantity,STAGES[0],now()))
+        order_intake(db,oid,data,replenishment)
         event(db,oid,origin_role,"Coordinator",f"REQUEST: {customer} ordered {quantity} units of {sku}."+
               (f" Scheduled release {release_at}." if release_at else ""))
         phase = "inventory"
@@ -168,7 +169,8 @@ def handoff(db,order,phase,confirmation=None):
         prefix = "Delivery confirmed" if confirmation is not None else "Simulated delivery confirmed"
         sender, recipient = ("Retailer","Coordinator") if confirmation is not None else ("Carrier","Retailer")
         event(db,oid,sender,recipient,f"{prefix} for {order['qty']} units. Order fulfilled.")
-        db.execute("UPDATE order_controls SET delivered_at=? WHERE order_id=?", (now(),oid))
+        if confirmation is not None:
+            record_delivery(db,oid)
         from .market import receive
         receive(db,order)
         stage=STAGES[6]

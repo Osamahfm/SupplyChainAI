@@ -2,7 +2,7 @@
 from contextlib import closing
 from datetime import date, datetime, timezone
 
-from .operations import connect, event, product, string
+from .operations import Conflict, connect, event, now, product, string
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS demand_history(
@@ -41,7 +41,42 @@ def history(path, sku, customer):
     sku = string({"sku":sku}, "sku", 40).upper()
     customer = string({"customer":customer}, "customer")
     with closing(connect(path)) as db:
+        db.execute("BEGIN")
         product(db,sku)
         rows = db.execute("""SELECT day,quantity FROM demand_history
                           WHERE sku=? AND customer=? ORDER BY day DESC LIMIT 84""",(sku,customer)).fetchall()
-        return {"rows":[dict(row) for row in reversed(rows)]}
+        return {"rows":[dict(row) for row in reversed(rows)],**replenishment_state(db,sku,customer)}
+
+
+def replenishment_state(db, sku, customer):
+    stamp = now()
+    orders = db.execute("""SELECT o.id, o.customer, o.qty, o.hold, c.current_due, c.release_at, c.supervised,
+                                  COALESCE(i.replenishment,0) AS replenishment
+                           FROM orders o LEFT JOIN order_controls c ON c.order_id=o.id
+                           LEFT JOIN order_intake i ON i.order_id=o.id
+                           WHERE o.sku=? AND o.stage NOT IN ('Delivered','Unfulfilled')
+                           ORDER BY o.created,o.id""",(sku,)).fetchall()
+    blocked, receipts = None, []
+    for order in orders:
+        if order["customer"].casefold() != customer.casefold():
+            continue
+        expected = not order["hold"] and order["supervised"] and order["current_due"] and order["current_due"] >= stamp
+        if expected:
+            receipts.append(dict(day=order["current_due"][:10],quantity=order["qty"]))
+        if blocked is None:
+            if order["replenishment"] or order["release_at"]:
+                blocked = dict(order=order["id"],reason="A replenishment or scheduled order is already open")
+            elif not expected:
+                blocked = dict(order=order["id"],reason="An open order is held, overdue, or has no reliable receipt estimate")
+    return dict(blocked_by=blocked,receipts=receipts)
+
+
+def replenish(db, data):
+    from .agents import start
+    sku, customer = string(data,"sku",40).upper(), string(data,"customer")
+    product(db,sku)
+    blocked = replenishment_state(db,sku,customer)["blocked_by"]
+    if blocked:
+        raise Conflict(f"{blocked['reason']} for this retailer and product ({blocked['order']}).")
+    return start(db,{**data,"action":"order","sku":sku,"customer":customer,
+                     "origin_role":"Retailer","supervised":True},replenishment=True)

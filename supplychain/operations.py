@@ -3,7 +3,7 @@ import json
 import sqlite3
 import uuid
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS products(
@@ -37,6 +37,9 @@ CREATE TABLE IF NOT EXISTS order_controls(
  order_id TEXT PRIMARY KEY REFERENCES orders, origin_role TEXT NOT NULL,
  supervised INTEGER NOT NULL, release_at TEXT, first_due TEXT, current_due TEXT,
  dispatch_due TEXT, delivered_at TEXT);
+CREATE TABLE IF NOT EXISTS order_intake(
+ order_id TEXT PRIMARY KEY REFERENCES orders, buyer_due_at TEXT,
+ replenishment INTEGER NOT NULL DEFAULT 0 CHECK(replenishment IN (0,1)));
 CREATE TABLE IF NOT EXISTS route_awards(
  order_id TEXT NOT NULL REFERENCES orders, version INTEGER NOT NULL, quotes TEXT NOT NULL,
  PRIMARY KEY(order_id,version));
@@ -78,6 +81,27 @@ def integer(data, key, low=0, high=1000000):
     if type(value) is not int or not low <= value <= high:
         raise ValueError(f"{key.capitalize()} must be a whole number from {low} to {high}.")
     return value
+
+def order_intake(db, oid, data, replenishment=False):
+    value = data.get("buyer_deadline")
+    deadline = None
+    if value is not None and value != "":
+        try:
+            day = date.fromisoformat(string(data,"buyer_deadline",10)).isoformat()
+            if day != value:
+                raise ValueError
+        except ValueError as exc:
+            raise ValueError("Enter the buyer delivery deadline as YYYY-MM-DD.") from exc
+        if data.get("release_on") and date.fromisoformat(string(data,"release_on",10)) > date.fromisoformat(day):
+            raise ValueError("The buyer delivery deadline cannot be before the scheduled release date.")
+        deadline = day + "T23:59:59.999+00:00"
+    if deadline or replenishment:
+        db.execute("INSERT INTO order_intake VALUES(?,?,?)", (oid,deadline,int(replenishment)))
+
+def record_delivery(db, oid):
+    db.execute("""INSERT INTO order_controls(order_id, origin_role, supervised, delivered_at)
+                  VALUES(?,'Retailer',0,?) ON CONFLICT(order_id)
+                  DO UPDATE SET delivered_at=excluded.delivered_at""", (oid,now()))
 
 def event(db, order, sender, recipient, message):
     db.execute("INSERT INTO events(at,order_id,sender,recipient,message) VALUES(?,?,?,?,?)",
@@ -157,6 +181,11 @@ def apply(db, data):
     if action == "demand_history":
         from .planning import save_history
         return save_history(db, data)
+    scheduled_replenishment = (action == "order" and data.get("autonomous") is True
+                               and data.get("supervised") is True and data.get("release_on"))
+    if action == "replenish" or scheduled_replenishment:
+        from .planning import replenish
+        return replenish(db, data)
     if action in ("agent_run", "delegate") or (action == "order" and data.get("autonomous") is True):
         from .agents import start
         return start(db, data)
@@ -187,6 +216,7 @@ def apply(db, data):
         qty = integer(data, "quantity", 1)
         db.execute("INSERT INTO orders(id,customer,sku,qty,stage,created) VALUES(?,?,?,?,?,?)",
                    (oid, string(data,"customer"), sku, qty, STAGES[0], now()))
+        order_intake(db,oid,data)
         event(db, oid, "Coordinator", "Warehouse", f"Retailer requested {qty} units of {sku} for {data['customer'].strip()}.")
         plan(db, oid)
         return {"order": oid}
@@ -222,6 +252,8 @@ def apply(db, data):
                 carrier, ref = string(data,"carrier"), string(data,"tracking")
                 db.execute("UPDATE orders SET carrier=?, tracking=?, reserved=0 WHERE id=?", (carrier, ref, oid))
                 msg += f" {carrier} / {ref}."
+            if stage == STAGES[5]:
+                record_delivery(db,oid)
             db.execute("UPDATE orders SET stage=? WHERE id=?", (STAGES[STAGES.index(stage)+1], oid))
             event(db, oid, sender, recipient, msg)
     else:
@@ -247,9 +279,11 @@ def snapshot(path):
                "offers":"SELECT * FROM offers ORDER BY supplier,sku",
                "orders":"""SELECT o.*, COALESCE(r.phase,j.phase) AS agent_phase,
                            COALESCE(c.origin_role,'Retailer') AS origin_role, COALESCE(c.supervised,0) AS supervised,
-                           c.release_at,c.first_due,c.current_due,c.dispatch_due,c.delivered_at
+                           c.release_at,c.first_due,c.current_due,c.dispatch_due,c.delivered_at,
+                           intake.buyer_due_at, COALESCE(intake.replenishment,0) AS replenishment
                            FROM orders o LEFT JOIN agent_jobs j ON o.id=j.order_id
                            LEFT JOIN route_jobs r ON o.id=r.order_id LEFT JOIN order_controls c ON c.order_id=o.id
+                           LEFT JOIN order_intake intake ON intake.order_id=o.id
                            ORDER BY o.rowid DESC""",
                "purchases":"SELECT purchases.*,offer_id AS id FROM purchases ORDER BY rowid",
                "events":"SELECT * FROM events ORDER BY seq DESC"}
@@ -272,4 +306,26 @@ def snapshot(path):
         from .recovery import attach_history
         attach_history(db, result)
         result["reviews"]={r["order_id"]:json.loads(r["review"]) for r in db.execute("SELECT * FROM comparison_reviews")}
+        result["delivery_kpis"] = delivery_kpis(result["orders"])
         return result
+
+
+def delivery_kpis(orders):
+    stamp = now()
+    counts = dict(on_time=0,late=0,overdue=0,unfulfilled=0,open=0,unconfirmed=0,without_deadline=0)
+    for order in orders:
+        deadline = order["buyer_due_at"]
+        delivered = order["delivered_at"]
+        if not deadline:
+            status = "without_deadline"
+        elif order["stage"] == "Delivered":
+            status = ("on_time" if delivered <= deadline else "late") if delivered else "unconfirmed"
+        elif order["stage"] == "Unfulfilled":
+            status = "unfulfilled"
+        else:
+            status = "overdue" if deadline < stamp else "open"
+        order["buyer_delivery_status"] = status
+        counts[status] += 1
+    confirmed = counts["on_time"] + counts["late"]
+    return dict(counts,confirmed_with_deadline=confirmed,
+                on_time_rate=round(100*counts["on_time"]/confirmed,1) if confirmed else None)

@@ -450,7 +450,7 @@ function agentView(key,id){
    handoffButton(order,role));
  else html+='<p><a class="link" href="Planning.html?role='+key+'">View the '+role.toLowerCase()+' forecast perspective</a></p>';
  if(broker){
-  if(!order)html+=supplyNetwork();
+  if(!order)html+=supplyNetwork()+deliveryPerformance(db.delivery_kpis);
   const evaluated=orders.filter(o=>ranked(o).length);
   html+=stats([['Orders',orders.length],['Awaiting a route',orders.filter(o=>db.decisions[o.id]&&!ranked(o).length).length],['Routes scored',sum(evaluated,o=>ranked(o).length)],['Awards',evaluated.length]]);
   html+=panel('Contract decisions',orders.length?table(['Order','Store','Plans','Selected route','Total','ETA','Score','Status'],orders.map(o=>{
@@ -527,6 +527,14 @@ function table(headers,rows){return '<div class="table-wrap"><table class="table
 function stats(items){
   return '<div class="stats">'+items.map(([label,value])=>'<div class="stat"><small>'+esc(label)+'</small><strong>'+
     (typeof value==="number"?num(value):esc(value))+'</strong></div>').join("")+'</div>';
+}
+function deliveryPerformance(kpis){
+  return panel("Actual delivery performance",'<div class="pad">'+stats([
+    ["On time",kpis.on_time],["Delivered late",kpis.late],["Overdue and open",kpis.overdue],
+    ["On-time rate",kpis.on_time_rate==null?"—":kpis.on_time_rate+"%"]
+  ])+'<p class="muted">'+num(kpis.confirmed_with_deadline)+' confirmed deliveries with buyer deadlines · '+
+  num(kpis.open)+' open before deadline · '+num(kpis.unfulfilled)+' unfulfilled with a deadline.</p>'+
+  '<p class="muted">The rate uses confirmed deliveries with buyer deadlines. Deadlines end at 23:59 UTC on the selected date.</p></div>');
 }
 function orderTable(orders){
   if(!orders.length)return empty("No orders here",myOrders().length?"Try another search or status.":"Select Order products manually to start your first order.");
@@ -653,10 +661,15 @@ function orderDetail(id){
     (o.agent_phase?button("Pause order","hold","secondary"):
       button("Delegate to agents","delegate")+button(steps[stages.indexOf(o.stage)],"advance")+button("Place on hold","hold","secondary"));
   const metric=(label,value)=>'<div><small>'+label+'</small><b>'+esc(value)+'</b></div>';
+  const deliveryStatus={on_time:"On time",late:"Late",overdue:"Overdue",unfulfilled:"Unfulfilled",open:"Open",
+    unconfirmed:"Awaiting actual confirmation"};
   return '<a class="crumb-back" href="#orders">← My orders</a>'+heading("Retailer order",o.customer,o.id+" · "+time(o.created),stateTag(o))+
     roleLinks(o)+recoveryPanel(o)+decisionPanel(o)+evidencePanel(o)+'<div class="detail-grid stack">'+panel("Fulfillment",'<div class="pad">'+(o.hold?'<p class="notice">On hold · '+esc(o.hold)+'</p>':'')+'<div class="metrics">'+
       metric("Control",o.supervised?"Agent sourcing · operator confirmations":o.agent_phase?"Simulation":"Operator")+metric("SKU",o.sku)+metric("Ordered",o.qty)+metric("Reserved",o.reserved)+metric("Build quantity",o.build)+
-      (o.release_at?metric("Scheduled release",time(o.release_at)):"")+(o.first_due?metric("Original delivery promise",time(o.first_due)):"")+
+      (o.release_at?metric("Scheduled release",time(o.release_at)):"")+
+      (o.buyer_due_at?metric("Buyer delivery deadline",o.buyer_due_at.slice(0,10)+" · end of day UTC")+
+        metric("Against buyer deadline",deliveryStatus[o.buyer_delivery_status]):"")+
+      (o.first_due?metric("Original delivery promise",time(o.first_due)):"")+
       (o.current_due?metric("Current delivery estimate",time(o.current_due)):"")+(o.dispatch_due?metric("Expected dispatch",time(o.dispatch_due)):"")+
       (o.delivered_at?metric("Delivery confirmed",time(o.delivered_at)):"")+'</div><p>Current stage · <b>'+esc(o.stage)+'</b></p>'+(o.tracking?'<p>Carrier · '+esc(o.carrier)+'<br>Tracking · '+esc(o.tracking)+'</p>':'')+'<div class="row-actions">'+actions+'</div></div>')+
     panel("Material allocations",allocations.length?table(["Supplier","Units","Cost"],allocations.map(p=>[esc(p.supplier),num(p.qty),money(p.qty*p.cents)]))+'<div class="pad">Procurement total · <b>'+money(cost)+'</b></div>':empty("No purchased material","Allocations appear when the factory sources a shortfall."))+'</div><div class="stack">'+panel("Order history",events(db.events.filter(e=>e.order_id===id).reverse()))+'</div>';
@@ -760,7 +773,10 @@ function openForm(action,target){
     editing.supervised=true;
     title="Create order";save="Submit order";
     html=field("customer","Requesting participant","text",selectedProvider[key]||storeName,"maxlength=100")+
-      skuSelect()+whole("quantity","Units ordered",1,1)+preferenceFields();
+      skuSelect()+whole("quantity","Units ordered",1,1)+
+      '<div class="field"><label for="f-buyer-deadline">Buyer delivery deadline (optional)</label>'+
+      '<input id="f-buyer-deadline" name="buyer_deadline" type="date"><small>End of the selected date in UTC.</small></div>'+
+      preferenceFields();
   }
   if(action==="offer"){
     const o=db.offers.find(x=>x.id===Number(target.dataset.offer));
