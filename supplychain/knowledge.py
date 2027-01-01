@@ -13,7 +13,7 @@ DOCUMENTS = [
         "id": "PROC-07",
         "title": "Supplier failure and alternate sourcing SOP",
         "tags": ["supplier", "failure", "alternative", "offer", "shortage", "material", "procurement"],
-        "text": "Confirm the unfilled quantity, exclude the unavailable supplier, request fresh proposals, and compare feasible offers by price, lead time, and reliability before reserving stock.",
+        "text": "Confirm the unfilled quantity, exclude the unavailable supplier, request fresh proposals, and compare feasible offers using the balanced active-role utility objective, including price, lead time, reliability and provider economics, before reserving stock.",
     },
     {
         "id": "INV-02",
@@ -24,8 +24,8 @@ DOCUMENTS = [
     {
         "id": "LOG-04",
         "title": "Shipment delay and rescheduling guide",
-        "tags": ["shipment", "delay", "delayed", "transport", "route", "eta", "reschedule"],
-        "text": "Confirm the carrier's revised ETA, check alternate routes and customer priority, then update the shipment plan and notify the warehouse and retailer.",
+        "tags": ["shipment", "delay", "delayed", "route", "eta", "reschedule"],
+        "text": "Confirm the warehouse's revised ETA, check alternate routes and customer priority, then update the direct handoff plan and notify the warehouse and retailer.",
     },
     {
         "id": "QA-03",
@@ -48,18 +48,18 @@ def retrieve(question: str, limit: int = 2) -> list[dict[str, Any]]:
     return [document for _, document in ranked[:limit]]
 
 
-def answer_question(question: str) -> dict[str, Any]:
+def answer_question(question: str, *, use_provider=True) -> dict[str, Any]:
     documents = retrieve(question)
     if not documents:
         return {"answer": "No matching procedure was found. Try supplier failure, material shortage, shipment delay, or quality inspection.", "citations": [], "mode": "local-retrieval"}
-    return generate(question, documents, " ".join(item["text"]+" ["+item["id"]+"]" for item in documents))
+    return generate(question, documents, " ".join(item["text"]+" ["+item["id"]+"]" for item in documents), use_provider=use_provider)
 
 
-def generate(question, documents, local_answer):
+def generate(question, documents, local_answer, *, use_provider=True):
     citations = [{key:item[key] for key in ("id","title","text")} for item in documents]
     context = "\n".join(f"[{item['id']}] {item['title']}: {item['text']}" for item in documents)
     api_key = os.getenv("GROQ_API_KEY", "").strip()
-    if not api_key:
+    if not api_key or not use_provider:
         return {"answer": local_answer, "citations": citations, "mode": "local-retrieval"}
 
     model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")

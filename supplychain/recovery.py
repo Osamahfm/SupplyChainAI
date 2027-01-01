@@ -3,7 +3,7 @@ import json
 import time
 
 from . import routing
-from .operations import STAGES, Conflict, event, get_order, integer, now, product, string
+from .operations import STAGES, Conflict, event, get_order, integer, now, product, string, historical_plan_view
 
 WINDOW_SECONDS = 120
 
@@ -74,8 +74,8 @@ def withdraw(db, data):
 def record_award(db, oid, plan, stamp=None):
     stamp = time.time() if stamp is None else stamp
     due = deadline(stamp, plan["speed"])
-    ship_days = next(b["days"] for b in plan["bids"] if b["role"]=="Carrier")
-    dispatch = deadline(stamp, plan["speed"] - ship_days)
+    # The warehouse hands the order directly to the retailer; no separate leg is modeled.
+    dispatch = due
     db.execute("""UPDATE order_controls SET first_due=COALESCE(first_due,?),current_due=?,dispatch_due=?
                   WHERE order_id=?""",(due,due,dispatch,oid))
     record = active(db, oid)
@@ -138,10 +138,12 @@ def attach_history(db, state):
     for row in db.execute("SELECT * FROM route_awards ORDER BY version"):
         order = orders[row["order_id"]]
         order["awardVersion"] = row["version"]
-        state["bid_history"][row["order_id"]] = json.loads(row["quotes"])
+        state["bid_history"][row["order_id"]] = [quote for quote in json.loads(row["quotes"]) if quote.get("role") != "Carrier"]
     for row in db.execute("SELECT * FROM supplier_withdrawals ORDER BY version"):
         order = orders[row["order_id"]]
         details = json.loads(row["details"])
+        details["before"] = historical_plan_view(details["before"])
+        details["after"] = historical_plan_view(details.get("after"))
         order.setdefault("promisedDays",details["before"]["speed"])
         order.setdefault("recoveryRounds",[]).append(details)
         if details["committedAt"] is None:

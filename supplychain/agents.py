@@ -39,7 +39,7 @@ def virtual_catalog(db):
 def start(db, data, replenishment=False):
     action = data["action"]
     origin_role = data.get("origin_role", "Retailer")
-    if origin_role not in ("Retailer","Factory","Supplier","Warehouse","Carrier"):
+    if origin_role not in ("Retailer","Factory","Supplier","Warehouse"):
         raise ValueError("Choose a valid requesting role.")
     supervised = data.get("supervised") is True
     release_at = None
@@ -112,7 +112,7 @@ def inventory(db, order, stamp):
             if chosen is None:
                 event(db,oid,"Coordinator","Warehouse","Finished stock is reserved. No service route can cover this order yet.")
                 return "route_wait"
-            event(db,oid,"Coordinator","Warehouse",f"Stock-only route selected via {chosen['warehouse']} and {chosen['carrier']}.")
+            event(db,oid,"Coordinator","Warehouse",f"Stock-only route selected via {chosen['warehouse']}.")
         db.execute("UPDATE orders SET stage=? WHERE id=?", (STAGES[4],oid))
         event(db,oid,"Warehouse","Coordinator",f"All {order['qty']} units reserved. Requesting dispatch.")
         return "dispatch"
@@ -145,7 +145,7 @@ def handoff(db,order,phase,confirmation=None):
     batch=order["build"]
     tracking="VIRTUAL-"+oid[3:]
     plan=routing.selected(db,oid) or {}
-    factory,warehouse,carrier=(plan.get("factory","Factory"),plan.get("warehouse","Warehouse"),plan.get("carrier","Virtual carrier"))
+    factory,warehouse=(plan.get("factory","Factory"),plan.get("warehouse","Warehouse"))
     if phase=="materials":
         event(db,oid,"Factory","Coordinator",f"{factory} recorded receipt for {batch} material units. Release the production batch.")
         stage=STAGES[2]
@@ -160,14 +160,13 @@ def handoff(db,order,phase,confirmation=None):
         if order["reserved"]!=order["qty"]:
             raise Conflict("Dispatch requires a fully reserved order.")
         if confirmation is not None:
-            carrier = string(confirmation,"carrier")
             tracking = string(confirmation,"tracking")
-        db.execute("UPDATE orders SET reserved=0,carrier=?,tracking=? WHERE id=?", (carrier,tracking,oid))
-        event(db,oid,"Warehouse","Carrier",f"Dispatched via {carrier}: {order['qty']} units. Order reserve: {order['reserved']} → 0. Shipment reference {tracking}.")
+        db.execute("UPDATE orders SET reserved=0,tracking=? WHERE id=?", (tracking,oid))
+        event(db,oid,"Warehouse","Retailer",f"Dispatched directly to retailer: {order['qty']} units. Order reserve: {order['reserved']} → 0. Shipment reference {tracking}.")
         stage=STAGES[5]
     else:
         prefix = "Delivery confirmed" if confirmation is not None else "Simulated delivery confirmed"
-        sender, recipient = ("Retailer","Coordinator") if confirmation is not None else ("Carrier","Retailer")
+        sender, recipient = ("Retailer","Coordinator") if confirmation is not None else ("Retailer","Coordinator")
         event(db,oid,sender,recipient,f"{prefix} for {order['qty']} units. Order fulfilled.")
         if confirmation is not None:
             record_delivery(db,oid)
