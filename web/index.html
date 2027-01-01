@@ -52,24 +52,216 @@ aside{overflow-y:auto;scrollbar-width:thin}.brand{padding-bottom:16px}nav{gap:2p
 .recovery-milestones{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:10px 0 0;padding:0;list-style:none}
 .recovery-milestones li{border-top:1px solid #425b57;padding-top:7px}
 .recovery-milestones small{display:block;color:var(--muted)}
-</style></head>
+
+/* Agent objective: equation, decision evidence, and operational criteria. */
+.objective-panel{border-top:2px solid var(--objective-accent);overflow:hidden;min-width:0}
+.objective-head{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:20px 22px;border-bottom:1px solid var(--line)}
+.objective-head h2{margin:5px 0 0;font-size:20px;line-height:1.3}
+.objective-kicker{color:var(--objective-accent);font-size:10px;font-weight:750;letter-spacing:1.4px;text-transform:uppercase}
+.objective-select{display:grid;gap:5px;color:var(--muted);font-size:12px;min-width:0;max-width:100%}
+.objective-select select{max-width:100%;min-width:0;width:100%;font-size:13px}
+.objective-order-label{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.objective-body{padding:20px 22px;display:grid;gap:16px;min-width:0}
+.objective-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:stretch;min-width:0}
+.objective-formula-card,.objective-evidence,.objective-info{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:12px;padding:18px;background:#0d191c}
+.objective-formula-card{border-color:color-mix(in srgb,var(--objective-accent) 38%,#294043);background:linear-gradient(145deg,color-mix(in srgb,var(--objective-accent) 9%,#0d191c),#0d191c 72%)}
+.objective-goal{font-weight:700;font-size:13px;color:var(--objective-accent);display:inline-block;border-bottom:1px solid color-mix(in srgb,var(--objective-accent) 45%,transparent);padding-bottom:5px}
+.objective-formula{font:700 clamp(16px,1.5vw,22px)/1.65 var(--mono);color:var(--objective-accent);margin:15px 0;overflow-wrap:anywhere}
+.objective-formula-card p,.objective-example p{font-size:13px;line-height:1.6;color:#c5d5d3;margin:0 0 12px}
+.objective-symbols{margin:17px 0 0;display:grid;gap:0}
+.objective-symbols>div{display:grid;grid-template-columns:minmax(64px,auto) 1fr;align-items:baseline;gap:6px 13px;border-top:1px solid var(--line);padding:9px 0}
+.objective-symbols dt{font:700 13px var(--mono);color:var(--objective-accent)}
+.objective-symbols dd,.objective-info dd{margin:0;color:#bfcecc;font-size:12px;line-height:1.5}
+.objective-evidence-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.objective-evidence h3,.objective-info h3{font-size:15px;margin:0;font-weight:650}
+.objective-data-label{font-size:11px;color:#a0d7c2;border:1px solid #355c51;border-radius:5px;padding:3px 6px}
+.objective-score{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.objective-score strong{font:700 36px/1 var(--mono);color:var(--objective-accent)}
+.objective-score span,.objective-note{color:var(--muted);font-size:12px;line-height:1.55}
+.objective-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:8px;margin:10px 0 14px}
+.objective-metric{background:#132326;border:1px solid #2a3e40;padding:10px;border-radius:8px;min-width:0}
+.objective-metric small{display:block;font-size:11px;color:#a7bdb9;margin-bottom:7px;line-height:1.4}
+.objective-metric strong{display:block;font:650 17px/1.3 var(--mono);color:#eff8f5;overflow-wrap:anywhere}
+.objective-bars{display:grid;gap:11px;margin:13px 0 8px}
+.objective-bars h4{font-size:12px;color:#b9cdca;margin:0;font-weight:650}
+.objective-bar-row{display:grid;gap:5px}
+.objective-bar-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px}
+.objective-bar-label strong{color:var(--objective-accent);font:650 12px var(--mono)}
+.objective-track{height:8px;background:#263a3e;border-radius:5px;overflow:hidden}
+.objective-track span{height:100%;display:block;border-radius:inherit;background:var(--objective-accent)}
+.objective-bar-row small{font-size:11px;color:var(--muted);line-height:1.4}
+.objective-bar-row.selected .objective-bar-label b{color:var(--objective-accent)}
+.objective-details{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);min-width:0}
+.objective-details summary{color:var(--objective-accent);cursor:pointer;font-size:12px}
+.objective-details .table-wrap{max-width:100%;overflow-x:auto;margin-top:12px}
+.objective-example{padding:14px;border-radius:9px;background:#14282a;border:1px solid #2c4645;margin:10px 0 0}
+.objective-example-equation,.objective-calculation{font:650 16px/1.6 var(--mono);color:var(--objective-accent);margin:12px 0;overflow-wrap:anywhere}
+.objective-calculation{font-size:13px}
+.objective-example p{margin-bottom:0}
+.objective-offer-name{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650}
+.objective-offer-name span{font-size:11px;color:var(--muted);font-weight:400}
+.objective-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.objective-info h3{margin:0 0 12px}
+.objective-info dl{margin:0;display:grid;gap:9px}
+.objective-info dt{font-weight:650;color:#e6efed;font-size:12px;margin-bottom:2px}
+.objective-checks,.objective-kpis{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.objective-checks li{color:#c5d5d3;font-size:12px;line-height:1.5;position:relative;padding-left:15px}
+.objective-checks li::before{content:'';position:absolute;left:0;top:.5em;width:6px;height:6px;border-radius:50%;background:var(--objective-accent)}
+.objective-kpis{display:flex;flex-wrap:wrap;gap:6px}
+.objective-kpis li{font-size:12px;padding:5px 8px;background:#172a2d;color:#d4e4e0;border:1px solid #2b4244;border-radius:6px}
+.objective-info .link{display:inline-block;font-size:12px;margin-top:14px;color:var(--objective-accent)}
+.objective-actions{display:flex;flex-wrap:wrap;gap:9px}
+.objective-action{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border-radius:8px;font-size:13px;font-weight:650;text-decoration:none;line-height:1.4}
+.objective-action.primary{background:var(--objective-accent);color:#102124;border:1px solid var(--objective-accent)}
+.objective-action.secondary{background:transparent;color:var(--objective-accent);border:1px solid #3a5050}
+.objective-action:hover{filter:brightness(1.15)}
+@media(max-width:560px){.objective-head,.objective-body{padding:14px}.objective-formula-card,.objective-evidence,.objective-info{padding:14px}.objective-symbols>div{grid-template-columns:1fr;gap:3px}}
+
+/* Compact decision strip; optional evidence and what-if tools expand on demand. */
+.objective-compact .objective-head{padding:12px 16px;align-items:center;gap:8px 16px}
+.objective-compact .objective-head h2{font-size:16px;margin:0}
+.objective-compact .objective-formula{font-size:15px;line-height:1.5;margin:4px 0 0}
+.objective-compact .objective-select{gap:3px}
+.objective-compact .objective-select select{padding:6px 9px;min-height:32px;font-size:12px}
+.objective-compact .objective-body{padding:11px 16px;gap:10px}
+.objective-compact .objective-summary{display:grid;grid-template-columns:minmax(105px,.65fr) minmax(0,3fr);gap:12px;align-items:center}
+.objective-summary-title{display:grid;gap:3px;line-height:1.4}
+.objective-summary-title span{font-size:12px;font-weight:700;color:var(--objective-accent)}
+.objective-summary-title small{color:var(--muted);font-size:10px}
+.objective-compact .objective-summary .objective-metrics{margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:7px}
+.objective-compact .objective-metric{padding:7px 9px;border-radius:7px}
+.objective-compact .objective-metric small{font-size:10px;margin-bottom:3px}
+.objective-compact .objective-metric strong{font-size:14px}
+.objective-summary-example{display:grid;gap:3px;grid-column:1/-1}
+.objective-summary-example small{font-size:10px;color:var(--muted)}
+.objective-summary-example strong{font:650 14px/1.5 var(--mono);color:var(--objective-accent)}
+.objective-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.objective-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.objective-tab{border:1px solid #385252;background:#132326;color:#c8dcd7;border-radius:7px;padding:7px 10px;font-size:12px;font-weight:600;min-height:32px;cursor:pointer}
+.objective-tab:hover,.objective-tab[aria-expanded=true]{border-color:var(--objective-accent);color:var(--objective-accent);background:color-mix(in srgb,var(--objective-accent) 10%,#132326)}
+.objective-tab[aria-expanded=true]::after{content:' -';color:var(--objective-accent)}
+.objective-tab[data-objective-tab][aria-expanded=false]::after{content:' +';color:var(--muted)}
+.objective-compact [data-objective-pane][hidden]{display:none!important}
+.objective-compact [data-objective-pane]:not([hidden]){padding-top:10px;border-top:1px solid var(--line)}
+.objective-lab .objective-note{margin:0 0 10px}
+.objective-lab-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin-bottom:10px}
+.objective-lab-fields label{min-width:0;display:grid;gap:4px;color:#b4c9c5;font-size:11px}
+.objective-lab-fields input{width:100%;min-width:0;padding:7px 9px;font:650 15px var(--mono);color:var(--objective-accent);border-radius:7px}
+.objective-preview-output{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:center;gap:8px;padding:10px;background:#102326;border:1px solid #304d49;border-radius:8px;margin:8px 0}
+.objective-preview-output>div:first-child{display:grid;gap:4px}
+.objective-preview-output>div:first-child small{color:#b1c8c1;font-size:11px}
+.objective-preview-output>div:first-child strong{color:var(--objective-accent);font:700 19px/1.3 var(--mono)}
+.objective-preview-output .objective-metrics{margin:0}
+.objective-preview-routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:10px;margin-bottom:10px}
+.objective-mini-stock{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:8px 0 12px}
+.objective-mini-stock>div{display:grid;justify-items:center;gap:3px;min-width:0}
+.objective-mini-stock b{font:650 12px var(--mono);color:var(--objective-accent);overflow-wrap:anywhere}
+.objective-mini-stock small{font-size:10px;color:var(--muted)}
+.objective-mini-stock .stock-track{display:flex;align-items:flex-end;justify-content:center;width:100%;height:40px;background:#172b2f;border-radius:5px}
+.objective-mini-stock i{display:block;width:60%;background:var(--objective-accent);border-radius:3px}
+.objective-mini-stock .negative{color:#ffab99}.objective-mini-stock i.negative{background:#ec8f7a}
+.objective-compact .objective-evidence,.objective-compact .objective-info{padding:12px}
+.objective-model-description p{font-size:13px;color:#c5d5d3;line-height:1.5;margin:0}
+.objective-model-description .objective-symbols{margin:8px 0 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 12px}
+.objective-compact .objective-actions{margin-top:10px}
+@media(max-width:660px){.objective-compact .objective-summary{grid-template-columns:1fr;gap:6px}.objective-compact .objective-head,.objective-compact .objective-body{padding:10px 12px}}
+
+#tool-view[hidden],.workspace-tool-frame[hidden],#view[hidden]{display:none!important}.workspace-tool-frame{display:block;border:0;background:transparent;width:100%;min-width:0;height:72vh;min-height:260px}.page#tool-view{min-width:0;max-width:none}
+</style><link rel="stylesheet" href="simulation-monitor.css"></head>
 <body><div class="shell">
 <aside><a class="brand" href="#coordinator"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><b>SupplyChain<span>AI</span></b></a>
 <nav aria-label="Agent workspaces">
 <span class="navcap">Intelligent agents</span>
 <a href="#coordinator">Coordinator</a><a href="#overview">Retailer</a><a href="#factory">Factory</a><a href="#warehouse">Warehouse</a><a href="#supplier">Supplier</a>
 <span class="navcap">Planning</span>
-<a href="#orders">Orders</a><a href="#inventory">Inventory</a><a href="Planning.html">Replenishment planning</a><a href="#architecture">System overview</a>
+<a href="#orders">Orders</a>
 <span class="navcap">Evaluation</span>
-<a href="WithdrawalBenchmark.html">Withdrawal benchmark</a><a href="Forecast.html">Forecast benchmark</a><a href="#customers">Market simulation</a>
+<a href="#evaluation">Model &amp; KPI evaluation</a><a href="#withdrawal">Withdrawal benchmark</a><a href="#forecast">Forecast benchmark</a>
 </nav></aside>
 <main><header><span>Workspace <em>/</em> <b id="crumb">Coordinator</b></span><div style="display:flex;align-items:center;gap:14px"><span class="signal" id="connection">Connecting</span></div></header>
-<div class="page" id="view" aria-live="off"></div></main></div>
+<div class="page" id="view" aria-live="off"></div><div class="page" id="tool-view" hidden></div></main></div>
 <dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button class="close" type="button" aria-label="Close dialog">×</button></div><form id="entry"><div id="fields"></div><p id="form-error" role="alert"></p><div class="actions"><button type="button" class="secondary close">Cancel</button><button class="primary" id="save">Save</button></div></form></dialog>
+<section id="simulation-monitor" aria-labelledby="sim-title" hidden>
+  <div class="sim-header"><div><h2 id="sim-title">Live agent communication</h2><p>Real-time negotiation and fulfillment</p></div><button type="button" id="sim-close" class="secondary sim-close" aria-label="Hide live communication" title="Hide panel" hidden>&times;</button></div>
+  <div class="sim-summary"><span id="sim-status" class="sim-status" role="status">Connecting</span><span class="sim-metric"><b id="sim-count">0</b> messages</span><span class="sim-metric"><b id="sim-orders">0</b> orders in recent messages</span><section class="sim-volume" aria-labelledby="sim-volume-title"><div class="sim-volume-header"><h3 id="sim-volume-title">Communication volume</h3><small>Internal messages only</small></div><div class="sim-volume-columns"><span></span><span></span><span class="sim-volume-sent-number">Sent</span><span class="sim-volume-received-number">Recv</span><span>Total</span></div><div id="sim-volume-bars" class="sim-volume-bars"></div></section></div>
+  <div class="sim-main"><section class="sim-feature"><h3 id="sim-feature-title">Latest message</h3><p>Sender &rarr; Receiver</p><div id="sim-latest" aria-live="off"></div><div class="sim-review"><span id="sim-step-status">No messages</span><div><button class="secondary" id="sim-prev" type="button" aria-label="Review previous message">&larr; Previous</button><button class="secondary" id="sim-next" type="button" aria-label="Review next message">Next &rarr;</button><button class="secondary" id="sim-follow" type="button">Follow live</button></div></div></section><section class="sim-timeline"><div class="sim-stream-header"><h3>Communication timeline</h3><div class="sim-timeline-filters"><label>Agent<select id="sim-agent-filter" aria-label="Choose agent"><option value="">All communication</option></select></label><label>Direction<select id="sim-direction-filter" aria-label="Message direction" disabled><option value="both">Sent &amp; received</option><option value="sent">Sent only</option><option value="received">Received only</option></select></label></div></div><p id="sim-filter-caption" aria-live="polite">Newest first &middot; Select an agent to filter by direction.</p><div id="sim-message-list" class="sim-message-list" tabindex="0" aria-label="Agent message history"></div></section></div>
+  <div class="sim-footer"><div><p id="sim-context"></p><p>Pausing stops new customer demand; active orders can continue.</p><p id="sim-error" class="error" role="alert" hidden></p></div><button type="button" class="primary" id="sim-toggle">Pause simulation</button></div>
+</section>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="insights.js"></script><script id="workspace-tabs-module">
+'use strict';
+const WorkspaceTabs=(()=>{
+  const pages={evaluation:'Evaluation.html',withdrawal:'WithdrawalBenchmark.html',forecast:'Forecast.html',planning:'Planning.html',recovery:'RecoveryLab.html',baseline:'reports/withdrawal-baseline-2027-01-01.html'};
+  function parse(hash){
+    const text=hash.replace(/^#/,'');const at=text.indexOf('?');
+    const path=at<0?text:text.slice(0,at),query=at<0?'':text.slice(at+1);
+    const [key,id]=path.split('/');
+    return {key,id,query};
+  }
+  function source(hash){
+    const {key,query}=parse(hash);if(!Object.hasOwn(pages,key))return null;
+    const params=new URLSearchParams(query),anchor=params.get('__anchor');params.delete('__anchor');
+    return pages[key]+(params.size?'?'+params.toString():'')+(anchor?'#'+encodeURIComponent(anchor):'');
+  }
+  function destination(href,base,appBase){
+    if(!href||href.startsWith('#'))return null;
+    const url=new URL(href,base),root=new URL('.',appBase);
+    if(url.origin!==root.origin)return null;
+    if(url.pathname===root.pathname||url.pathname===new URL('index.html',root).pathname)return url.hash||'#coordinator';
+    const key=Object.keys(pages).find(k=>new URL(pages[k],root).pathname===url.pathname);
+    if(!key)return null;
+    const params=new URLSearchParams(url.search);
+    if(url.hash)params.set('__anchor',decodeURIComponent(url.hash.slice(1)));
+    return '#'+key+(params.size?'?'+params.toString():'');
+  }
+  function create(host,appBase,navigate){
+    const frames=new Map();let active=null;
+    function show(hash,title){
+      const src=source(hash);if(!src)return false;
+      if(active===hash&&!host.hidden)return true;
+      active=hash;for(const f of frames.values())f.hidden=true;
+      let frame=frames.get(hash);
+      if(!frame){
+        frame=host.ownerDocument.createElement('iframe');
+        frame.className='workspace-tool-frame';frame.title=title;frame.src=src;
+        frame.addEventListener('load',()=>{
+          const doc=frame.contentDocument;
+          if(!doc)return;
+          const style=doc.createElement('style');
+          style.textContent='body{margin:0!important;overflow-x:hidden}body > header{display:none!important}body > main{max-width:none!important;padding:0 2px 12px!important;width:100%;margin:0!important}';
+          doc.head.append(style);
+          doc.addEventListener('click',e=>{
+            const a=e.target.closest?.('a[href]');if(!a||a.hasAttribute('download')||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+            const route=destination(a.getAttribute('href'),doc.baseURI,appBase);
+            if(route){e.preventDefault();navigate(route);}
+          });
+          const content=doc.querySelector('main')||doc.body;
+          const measure=()=>{
+            if(frame.hidden||host.hidden)return;
+            const height=Math.ceil(content.getBoundingClientRect().bottom+frame.contentWindow.scrollY+12);
+            if(height>0&&Math.abs(frame.offsetHeight-height)>1)frame.style.height=Math.max(260,height)+'px';
+          };
+          frame.measure=measure;
+          if(frame.contentWindow.ResizeObserver){const observer=new frame.contentWindow.ResizeObserver(measure);observer.observe(content);frame.observer=observer;}
+          measure();
+        });
+        // Set before append so load sees the current selected tab.
+        frames.set(hash,frame);host.append(frame);
+      }
+      host.hidden=false;frame.hidden=false;
+      if(frame.measure)requestAnimationFrame(frame.measure);
+      return true;
+    }
+    return {show,hide(){host.hidden=true;}};
+  }
+  return {pages,parse,source,destination,create};
+})();
+if(typeof module!=='undefined')module.exports=WorkspaceTabs;
+</script>
+<script src="simulation-monitor.js"></script>
 <script>
 const store={getItem(k){try{return localStorage.getItem(k)}catch{return null}},setItem(k,v){try{localStorage.setItem(k,v)}catch{}}};
-/* Live order messages between the agents and their transport service. */
+/* Live order messages between the five operational agents. */
 function drawNetwork(canvas, message = null, progress = 0) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
@@ -84,14 +276,13 @@ function drawNetwork(canvas, message = null, progress = 0) {
     ratio * (width - 600 * scale) / 2, ratio * (height - 270 * scale) / 2);
   const nodes = {
     Retailer: [100, 65, "Cost & stockouts"],
-    Coordinator: [300, 65, "Award contracts"],
+    Coordinator: [300, 135, "Central broker"],
     Supplier: [500, 65, "Sales revenue"],
     Factory: [100, 200, "Production profit"],
-    Carrier: [300, 200, "Pickup & delivery"],
     Warehouse: [500, 200, "Storage cost"]
   };
   for (const [from, to] of [["Retailer","Coordinator"],["Coordinator","Supplier"],["Factory","Coordinator"],
-    ["Coordinator","Warehouse"],["Factory","Warehouse"],["Warehouse","Carrier"]]) {
+    ["Coordinator","Warehouse"]]) {
     const [x,y] = nodes[from], [tx,ty] = nodes[to];
     ctx.beginPath();
     ctx.moveTo(x,y);
@@ -127,11 +318,6 @@ function drawNetwork(canvas, message = null, progress = 0) {
       ctx.fillStyle = "#afdccd";
       for(let row=0;row<5;row++) for(let col=0;col<3;col++)
         ctx.fillRect(-15+col*9,-33+row*8,5,4);
-    } else if(name === "Carrier"){
-      ctx.fillStyle="#539b8f";ctx.fillRect(-36,-25,45,30);
-      ctx.fillStyle="#b1dfd4";ctx.fillRect(10,-14,23,19);
-      ctx.fillStyle="#143939";ctx.fillRect(19,-11,12,8);
-      for(const dx of [-23,20]){ctx.beginPath();ctx.arc(dx,6,6,0,Math.PI*2);ctx.fill()}
     } else if(name==="Supplier"){
       for(const [x,y] of [[-31,-12],[2,-12],[-15,-34]]){
         ctx.fillStyle="#d4a467";ctx.fillRect(x,y,30,21);
@@ -159,16 +345,15 @@ function drawNetwork(canvas, message = null, progress = 0) {
     ctx.strokeStyle = "#10221d";
     ctx.lineWidth = 4;
     ctx.strokeText(name,x,y+29);
-    ctx.fillText(name === "Carrier" ? "Transport service" : name,x,y+29);
+    ctx.fillText(name,x,y+29);
     ctx.font = "13px Segoe UI, sans-serif";
     ctx.strokeText(task,x,y+45);
     ctx.fillText(task,x,y+45);
   }
   const end = nodes[message?.recipient];
-  // A customer purchase enters the map at the storefront.
-  const start = message?.sender==="Customer" && message.recipient==="Retailer"
-    ? [nodes.Retailer[0]-85,nodes.Retailer[1]] : nodes[message?.sender];
-  if (!start || !end) return;
+  // The diagram only animates actual broker links; external demand stays in the event feed.
+  const start = nodes[message?.sender];
+  if (!start || !end || ![message.sender,message.recipient].includes("Coordinator")) return;
   ctx.fillStyle = "#a1edff";
   ctx.beginPath();
   ctx.arc(start[0]+(end[0]-start[0])*progress,start[1]+(end[1]-start[1])*progress,4,0,Math.PI*2);
@@ -189,7 +374,7 @@ function paintFeed(){
   status.classList.toggle("transmitting",!!flight);
   if(event){
     const line=document.createElement("strong");
-    line.textContent=event.sender+" → "+event.recipient;
+    line.textContent=SimulationMonitor.participantLabel(event.sender)+" → "+SimulationMonitor.participantLabel(event.recipient);
     const meta=document.createElement("span");
     meta.textContent=(flight?"Live message":"Last message")+" · #"+event.seq+" · "+new Date(event.at).toLocaleTimeString();
     const text=document.createElement("p");text.textContent=event.message;
@@ -220,10 +405,9 @@ function attachNetwork(canvas){
   canvas.addEventListener("click",e=>{
     const box=canvas.getBoundingClientRect(),k=Math.min(box.width/600,box.height/270);
     const x=(e.clientX-box.left-box.width/2)/k+300, y=(e.clientY-box.top-box.height/2)/k+135;
-    const c=Math.floor(x/200), r=Math.floor(y/135);
-    if(c>=0&&c<3&&r>=0&&r<2&&Math.abs(x-100-c*200)<83&&Math.abs(y-65-r*135)<53){
-      const target=['overview','coordinator','supplier','factory',null,'warehouse'][r*3+c];if(target)location.hash=target
-    }
+    const targets=[[100,65,'overview'],[300,135,'coordinator'],[500,65,'supplier'],[100,200,'factory'],[500,200,'warehouse']];
+    const hit=targets.find(([px,py])=>Math.abs(x-px)<83&&y>py-49&&y<py+51);
+    if(hit)location.hash=hit[2];
   });
   if(!flight && !flightQueue.length)latestMessage=storeEvents(db.events)[0] || null;
   paintFeed();
@@ -249,7 +433,10 @@ async function pollFeed(){
     if(response.events.length){
       feedCursor=response.events.at(-1).seq;
       await refresh();
-      const relevant=storeEvents(response.events);
+      const blocked=new Set(db?.historicalOrderIds||[]);
+      const currentEvents=response.events.filter(e=>!blocked.has(e.order_id));
+      simulationMonitor.add(currentEvents);
+      const relevant=storeEvents(currentEvents);
       if(relevant.length)queueMessages(relevant);
     }else if(!flight)paintFeed();
   }catch(error){feedOnline=false;signal(false);paintFeed();}
@@ -287,16 +474,17 @@ function decisionPanel(order){
   if(!decision)return "";
   const {weights,ranked}=decision;
   const weightText="Cost "+weights.cost+"% · Speed "+weights.speed+"% · Reliability "+weights.reliability+"%";
+  if(decision.historical_configuration)return panel("Route comparison",'<p class="pad muted">Historical order recorded under a previous configuration. Create a new order for a five-agent comparison.</p>');
   if(!ranked.length)return panel("Route comparison",'<div class="pad">'+weightText+'<p class="muted">Waiting for feasible bids to cover the order.</p></div>');
   const winner=ranked[0];
   const supply=p=>p.parts.length?p.parts.map(s=>s.supplier+" × "+num(s.qty)).join(", "):"Warehouse stock";
   const pct=n=>n.toFixed(2)+"%";
-  const description=p=>[supply(p),p.factory,p.warehouse,p.carrier].map(esc).join(" → ");
-  const columns=["Plan","Supplier allocation","Factory","Warehouse","Carrier","Total cost","ETA","Reliability","Score"];
+  const description=p=>[supply(p),p.factory,p.warehouse].map(esc).join(" → ");
+  const columns=["Plan","Supplier allocation","Factory","Warehouse","Total cost","ETA","Reliability","Score"];
   const rows=[...ranked].sort((a,b)=>(a.plan_number??0)-(b.plan_number??0)).map((p,i)=>{
     const rank=p.plan_number??(i+1);
     const toggle='<button type="button" class="plan-toggle" data-rank="'+rank+'" aria-expanded="false" aria-controls="plan-detail-'+rank+'">Plan '+rank+'</button>';
-    const cells=[toggle+(p===winner?' <span class="tag">Selected</span>':''),esc(supply(p)),esc(p.factory),esc(p.warehouse),esc(p.carrier),money(p.cost),p.speed+" d",pct(p.reliability),p.score.toFixed(2)];
+    const cells=[toggle+(p===winner?' <span class="tag">Selected</span>':''),esc(supply(p)),esc(p.factory),esc(p.warehouse),money(p.cost),p.speed+" d",pct(p.reliability),p.score.toFixed(2)];
     return '<tr class="plan-row">'+cells.map(cell=>'<td>'+cell+'</td>').join("")+'</tr><tr id="plan-detail-'+rank+'" hidden><td colspan="'+columns.length+'"></td></tr>';
   }).join("");
   const plansTable='<div class="table-wrap"><table class="table"><thead><tr>'+columns.map(name=>'<th scope="col">'+name+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
@@ -307,11 +495,11 @@ function decisionPanel(order){
     gapReliability>0.00001?gapReliability.toFixed(2)+" percentage points below the most reliable":"highest reliability"].join(" · ");
   const economics=winner.bids?panel("Participant economics · selected contract",table(["Participant","Revenue / fee","Local cost","Profit"],[["Suppliers",money(winner.fees[0]),"Not modeled","Not modeled"],...winner.bids.filter(b=>b.name!=="From stock").map(b=>[esc(b.name),money(b.price),money(b.cost),money(b.profit)])])):"";
   return economics+panel("Route comparison",'<div class="pad"><div class="micro">'+weightText+'</div><h3>'+description(winner)+'</h3>'+
-    '<p>Plan '+(winner.plan_number??1)+' selected from '+ranked.length+' feasible plans with a weighted score of <b>'+winner.score.toFixed(2)+'/100</b>.</p>'+
-    '<p>'+esc(tradeoff)+'</p><p class="muted">Estimated cost · Materials '+money(winner.fees[0])+' + production '+money(winner.fees[1])+' + handling '+money(winner.fees[2])+' + transport '+money(winner.fees[3])+' = '+money(winner.cost)+'</p></div>'+
+    '<p>Plan '+(winner.plan_number??1)+' selected from '+ranked.length+' feasible plans with a '+(winner.score_policy==='balanced-v1'?'balanced stakeholder':'historical retailer-only')+' score of <b>'+winner.score.toFixed(2)+'/100</b>.</p>'+
+    '<p>'+esc(tradeoff)+'</p><p class="muted">Estimated cost · Materials '+money(winner.fees[0])+' + production '+money(winner.fees[1])+' + handling '+money(winner.fees[2])+' = '+money(winner.cost)+'</p></div>'+
     '<details class="rankings"><summary>Compare all '+ranked.length+' plans</summary><p class="pad muted">'+(winner.plan_number?'Plans are listed in evaluation order.':'This older order recorded score rank only.')+'</p>'+
     plansTable+
-    '<p class="pad muted">Scores scale cost, delivery time and modeled reliability from worst to best across these plans, then apply the retailer’s weights. Ties favor lower cost, faster delivery, then higher reliability. ETA and reliability use virtual service estimates.</p></details>');
+    '<p class="pad muted">Balanced decisions combine mean active-role utility and minimum utility using the saved Coordinator preferences; older decisions use retailer priorities only. Ties favor lower cost, faster delivery, then higher reliability. ETA and reliability use virtual estimates.</p></details>');
 }
 
 
@@ -324,10 +512,10 @@ function togglePlanDetails(button, open) {
   section.hidden=!open;
   if(!open || section.cells[0].hasChildNodes())return;
 
-  const fees=["Materials","Production","Warehouse handling","Transport"];
+  const fees=["Materials","Production","Warehouse handling"];
   const costs=fees.map((label,i)=>'<dt>'+label+'</dt><dd>'+money(plan.fees[i])+'</dd>').join("");
   const lots=plan.parts.map(part=>'<li><b>'+esc(part.supplier)+'</b> · '+num(part.qty)+' units × '+money(part.cents)+' = '+money(part.qty*part.cents)+' · '+num(part.days)+' d lead time</li>').join("");
-  const contributions=Object.entries(weights).map(([key,weight])=>{
+  const contributions=plan.agent_utilities?Object.entries(plan.agent_utilities).map(([role,u])=>'<dt>'+esc(role)+'</dt><dd>'+(u*100).toFixed(1)+'%</dd>').join('')+'<dt>Mean / minimum</dt><dd>'+ (100*Object.values(plan.agent_utilities).reduce((a,b)=>a+b,0)/Object.keys(plan.agent_utilities).length).toFixed(1)+'% / '+(100*Math.min(...Object.values(plan.agent_utilities))).toFixed(1)+'%</dd>':Object.entries(weights).map(([key,weight])=>{
     const values=ranked.map(route=>route[key]);
     const low=Math.min(...values),high=Math.max(...values);
     const benefit=key==="reliability"?plan[key]-low:high-plan[key];
@@ -337,12 +525,12 @@ function togglePlanDetails(button, open) {
   const winner=ranked[0];
   const margin=winner.score-plan.score;
   const outcome=plan===winner?"Selected route":margin===0?"Same weighted score as the winner. The ranking tie-break determined the order.":margin.toFixed(2)+" score points behind the selected route";
-  const route=[plan.factory,plan.warehouse,plan.carrier].map(esc).join(" → ");
+  const route=[plan.factory,plan.warehouse].map(esc).join(" → ");
   const overview='<section><h3>Plan '+num(button.dataset.rank)+'</h3><p>'+route+'</p><dl><dt>Estimated delivery</dt><dd>'+num(plan.speed)+' days</dd><dt>Modeled reliability</dt><dd>'+plan.reliability.toFixed(2)+'%</dd></dl><p>'+outcome+'</p></section>';
   section.cells[0].innerHTML='<div class="plan-facts">'+overview+'<section><h3>Supplier bids</h3>'+
     (lots?'<ul>'+lots+'</ul>':'<p>Fulfilled from warehouse stock.</p>')+'</section>'+
     '<section><h3>Estimated cost</h3><dl>'+costs+'<dt>Total</dt><dd>'+money(plan.cost)+'</dd></dl></section>'+
-    '<section><h3>Weighted score</h3><dl>'+contributions+'<dt>Total</dt><dd>'+plan.score.toFixed(2)+' / 100</dd></dl></section></div>';
+    '<section><h3>'+ (plan.agent_utilities?'Stakeholder utility':'Historical weighted score')+'</h3><dl>'+contributions+'<dt>Total</dt><dd>'+plan.score.toFixed(2)+' / 100</dd></dl></section></div>';
 }
 
 const routeQuestions = new Map();
@@ -394,11 +582,91 @@ async function askRoute(form) {
 "use strict";
 const roleObjectives={
   factory:"Quote production for the shortfall. Choose the markup with the highest expected production profit.",
-  warehouse:"Reserve finished stock, minimize handling and holding costs, then hand each shipment to its carrier.",
+  warehouse:"Reserve finished stock, minimize handling and holding costs, then hand finished orders directly to the retailer.",
   supplier:"Price available materials to maximize expected revenue while respecting capacity.",
-  coordinator:"Collect independent bids, compare feasible end-to-end routes against the retailer’s cost, speed and reliability priorities, and award compatible contracts."
+  coordinator:"Collect independent bids, balance active agents’ economic objectives and service priorities. Evaluate the retailer’s cost, speed and reliability priorities, and award compatible contracts."
 };
-const selectedProvider={},direction={};
+const objectiveSelection={};
+const objectiveMetric=(label,value)=>'<div class="objective-metric"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';
+const objectivePercent=n=>Math.max(0,Math.min(100,n));
+function objectiveBar(label,value,percent,detail='',selected=false){
+ return '<div class="objective-bar-row'+(selected?' selected':'')+'"><div class="objective-bar-label"><b>'+esc(label)+'</b><strong>'+esc(value)+'</strong></div><div class="objective-track" aria-hidden="true"><span style="width:'+objectivePercent(percent)+'%"></span></div>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>';
+}
+const objectiveStates=new Map();
+function objectiveUtilityBars(plan){
+ const entries=Object.entries(plan.agent_utilities||{});
+ if(!entries.length)return '';
+ const values=entries.map(e=>e[1]),mean=values.reduce((a,b)=>a+b,0)/values.length,minimum=Math.min(...values);
+ return '<div class="objective-bars"><h4>Active role utilities (0-100%)</h4>'+entries.map(([role,v])=>objectiveBar(role[0].toUpperCase()+role.slice(1),(100*v).toFixed(1)+'%',100*v,'')).join('')+'</div><p class="objective-note">Mean '+(mean*100).toFixed(1)+'% · Minimum '+(minimum*100).toFixed(1)+'% · '+(100-(plan.fairness_weight??30))+'% mean + '+(plan.fairness_weight??30)+'% minimum = '+plan.score.toFixed(2)+'/100. Utilities are relative to the recorded candidates, not actual satisfaction.</p>';
+}
+function objectiveScenario(key,decision,current){
+ const real=key==='coordinator'&&decision?.ranked?.length;
+ const fields=key==='coordinator'?[['cost','Cost priority',decision?.weights?.cost??40,0,100,1],['speed','Speed priority',decision?.weights?.speed??35,0,100,1],['reliability','Reliability priority',decision?.weights?.reliability??25,0,100,1]]:
+ key==='overview'?[['stock','Opening stock (units)',30,0,100000,1],['demand','Daily demand (units)',8,0,100000,1],['receipt','Day 3 receipt (units)',10,0,100000,1],['lead','Lead time (days)',2,0,365,1]]:
+ key==='supplier'?[['price','Unit quote ($)',current?.unit!=null?current.unit/100:11,0,100000,.01],['qty','Quoted units',current?.qty??8,0,100000,1],['chance','Award chance (%)',current?.award_probability!=null?current.award_probability*100:90,0,100,1]]:
+ key==='factory'?[['quote','Total quote ($)',current?.price!=null?current.price/100:88,0,1000000,.01],['cost','Modeled total cost ($)',current?.cost!=null?current.cost/100:52,0,1000000,.01],['chance','Award chance (%)',current?.award_probability!=null?current.award_probability*100:80,0,100,1]]:
+ [['rate','Base unit rate ($)',.85,0,100000,.01],['qty','Handled units',current?.qty??12,1,100000,1],['days','Handling days',current?.days??1,1,365,1]];
+ const plans=real?decision.ranked.map((p,i)=>({...p,plan_number:p.plan_number??i+1})):[{plan_number:'A',factory:'Economy',warehouse:'Standard',cost:5000,speed:8,reliability:91,score_policy:'balanced-v1',agent_utilities:{supplier:0,factory:0,warehouse:1}},{plan_number:'B',factory:'Fast',warehouse:'Express',cost:9000,speed:3,reliability:94,score_policy:'balanced-v1',agent_utilities:{supplier:1,factory:1,warehouse:0}},{plan_number:'C',factory:'Reliable',warehouse:'Standard',cost:7000,speed:5,reliability:99,score_policy:'balanced-v1',agent_utilities:{supplier:.5,factory:.6,warehouse:1}}];
+ const note=key==='coordinator'?(real?(decision.ranked[0].score_policy==='balanced-v1'?'Adjust retailer priorities and re-rank using the balanced stakeholder objective.':'Historical retailer-only score: preview original decision policy.'):'Illustrative stakeholder utilities and feasible plans; no live award yet.') :key==='overview'?'Illustrative 7-day projection with constant demand and one receipt on day 3.':key==='warehouse'?'Illustrative base rate; quantity and duration use the recorded bid when available.':current?.objective_value!=null?'Starts from the recorded quote. Changing inputs previews the model objective.':'Illustrative quote; edit the inputs.';
+ return {fields,plans,note,real};
+}
+function objectivePreviewResult(key,scenario,values){
+ if(key==='coordinator'){
+  const result=SupplyInsights.previewRoutes(scenario.plans,values);
+  if(!result)return '<p class="objective-note">Set at least one priority above zero.</p>';
+  const best=result.ranked[0],chosen=scenario.plans[0],caption=scenario.real?(best.plan_number===chosen.plan_number?'Recorded winner remains best':'Different route would win'):'Illustrative winner';
+  return '<div class="objective-preview-output"><div><small>'+esc(caption)+'</small><strong>Plan '+esc(best.plan_number)+' · '+best.score.toFixed(2)+'/100</strong><small>'+esc([best.factory,best.warehouse].filter(Boolean).join(' / '))+'</small></div><div class="objective-metrics">'+objectiveMetric('Cost',money(best.cost))+objectiveMetric('Lead time',best.speed+' days')+objectiveMetric('Reliability',best.reliability.toFixed(2)+'%')+'</div></div>'+(best.agent_utilities?objectiveUtilityBars(best):'')+'<div class="objective-preview-routes">'+result.ranked.slice(0,3).map(p=>objectiveBar('Plan '+p.plan_number,p.score.toFixed(2),p.score,'',p===best)).join('')+'</div><p class="objective-note">Normalized weights: '+result.weights.cost+'% cost / '+result.weights.speed+'% speed / '+result.weights.reliability+'% reliability.</p>';
+ }
+ const r=SupplyInsights.objectivePreview(key,values);
+ if(key==='overview'){
+  const max=Math.max(1,...r.balances.map(Math.abs));
+  return '<div class="objective-metrics">'+objectiveMetric('Order quantity',num(r.quantity)+' units')+objectiveMetric('First shortage',r.first?'Day '+r.first:'None')+objectiveMetric('Release',r.release==null?'Not needed':r.release<=0?'Now / overdue':'Day '+r.release)+'</div><div class="objective-mini-stock" aria-label="Projected end-of-day balances">'+r.balances.map((b,i)=>'<div><b class="'+(b<0?'negative':'')+'">'+num(b)+'</b><span class="stock-track"><i class="'+(b<0?'negative':'')+'" style="height:'+Math.max(3,Math.abs(b)/max*100)+'%"></i></span><small>D'+(i+1)+'</small></div>').join('')+'</div>';
+ }
+ if(key==='factory'&&!r.feasible)return '<div class="objective-preview-output"><div><small>Constraint violation</small><strong>Quote below modeled cost</strong><small>This bid would not be accepted.</small></div></div>';
+ const label=key==='supplier'?'Expected revenue':key==='factory'?'Expected profit':'Modeled handling cost';
+ return '<div class="objective-preview-output"><div><small>'+label+'</small><strong>'+money(r.value)+'</strong><small>'+(key==='supplier'?money(Math.round(values.price*100))+' x '+num(values.qty)+' x '+values.chance+'%':key==='factory'?'('+money(Math.round(values.quote*100))+' - '+money(Math.round(values.cost*100))+') x '+values.chance+'%':'Minimum cost-covering quote: '+money(r.minimumQuote))+'</small></div></div>';
+}
+function objectiveLab(key,state){
+ const sc=state.scenario;
+ return '<div class="objective-lab"><p class="objective-note">'+esc(sc.note)+' Preview only; no order, award or inventory changes.</p><div class="objective-lab-fields">'+sc.fields.map(([name,label,def,min,max,step])=>'<label>'+esc(label)+'<input type="number" data-objective-input="'+name+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+esc(state.values[name])+'"></label>').join('')+'</div><div data-objective-result aria-live="polite">'+objectivePreviewResult(key,sc,state.values)+'</div><button type="button" class="objective-tab" data-objective-reset>Reset inputs</button></div>';
+}
+function objectivePanel(key,order=null,participant=''){
+ const info=SupplyInsights.roles[key],design=SupplyInsights.objectiveDesign[key];
+ const options=key==='overview'?myOrders():key==='coordinator'?db.orders.filter(o=>SupplyInsights.hasRecordedContract(db.decisions[o.id])):db.orders.filter(o=>SupplyInsights.objectiveOffers(db.bid_history[o.id],info.name,participant).length);
+ let chosen=order||options.find(o=>o.id===objectiveSelection[key])||(key==='coordinator'?options.find(o=>db.decisions[o.id]?.ranked?.length):null)||options[0];
+ const decision=chosen?db.decisions[chosen.id]:null,winner=decision?.ranked?.[0];
+ const context=order?'<span class="objective-order-label">'+esc(order.id+' · '+order.sku)+'</span>':options.length?'<label class="objective-select">Inspect order <select id="objective-order-'+key+'" data-objective-role="'+key+'">'+options.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===chosen?.id?'selected':'')+'>'+esc(o.id+' · '+o.sku)+'</option>').join('')+'</select></label>':'';
+ const example='<div class="objective-example"><span class="objective-kicker">Illustrative worked example</span><div class="objective-example-equation">'+esc(design.example.calculation)+'</div><p>'+esc(design.example.description)+'</p></div>';
+ let evidence=example,current=null,summary='<div class="objective-summary-example"><small>Illustrative example</small><strong>'+esc(design.example.calculation)+'</strong></div>';
+ if(key==='coordinator'&&winner){
+  summary=objectiveMetric(winner.score_policy==='balanced-v1'?'Balanced score':'Historical score',winner.score.toFixed(2)+'/100')+objectiveMetric('Estimated cost',money(winner.cost))+objectiveMetric('Lead time',winner.speed+' days')+objectiveMetric('Reliability',winner.reliability.toFixed(2)+'%')+(winner.agent_utilities?objectiveMetric('Lowest role utility',(100*Math.min(...Object.values(winner.agent_utilities))).toFixed(1)+'%'):'');
+  const details=SupplyInsights.objectiveContributions(decision),format=(k,v)=>k==='cost'?money(v):k==='speed'?v+' d':v.toFixed(2)+'%';
+  evidence='<div class="objective-evidence-title"><h3>Recorded winning route</h3><span class="objective-data-label">Ledger</span></div><div class="objective-score"><strong>'+winner.score.toFixed(2)+'</strong><span>/ 100 · '+decision.ranked.length+' feasible plans</span></div><div class="objective-metrics">'+objectiveMetric('Estimated cost',money(winner.cost))+objectiveMetric('Estimated lead',winner.speed+' days')+objectiveMetric('Modeled reliability',winner.reliability.toFixed(2)+'%')+'</div>'+(winner.score_policy==='balanced-v1'?objectiveUtilityBars(winner):'<div class="objective-bars"><h4>Historical retailer-only score breakdown</h4>'+details.map(d=>objectiveBar(d.key==='speed'?'Speed':d.key[0].toUpperCase()+d.key.slice(1),d.contribution.toFixed(2)+' / '+d.weight+' pts',100*d.benefit,format(d.key,d.value)+' · feasible range '+format(d.key,d.low)+' to '+format(d.key,d.high))).join('')+'</div>')+'<details class="objective-details"><summary>Compare top feasible routes</summary><div class="objective-bars">'+decision.ranked.slice(0,6).map((plan,i)=>objectiveBar('Plan '+(plan.plan_number??i+1)+(i===0?' · Selected':''),plan.score.toFixed(2)+'/100',plan.score,'',i===0)).join('')+'</div></details><p class="objective-note">The score is a weighted decision utility, not a confidence probability.</p>';
+ }else if(key==='overview'&&chosen){
+  summary=objectiveMetric('Requested units',num(chosen.qty))+objectiveMetric('Reserved units',num(chosen.reserved))+objectiveMetric('Status',chosen.stage);
+  evidence='<div class="objective-evidence-title"><h3>Recorded order requirements</h3><span class="objective-data-label">Ledger</span></div><div class="objective-metrics">'+objectiveMetric('Requested units',num(chosen.qty))+objectiveMetric('Currently reserved',num(chosen.reserved))+objectiveMetric('Production recorded',num(chosen.build))+objectiveMetric('Order status',chosen.stage)+'</div>'+objectiveBar('Current reservation',num(chosen.reserved)+' / '+num(chosen.qty),chosen.qty?100*chosen.reserved/chosen.qty:0,'Units still held in the order reserve')+'<p class="objective-note">'+(chosen.replenishment?'This is an order saved from replenishment planning.':'This order is a ledger record, not a demand forecast.')+' Reserved stock is released at dispatch.</p>';
+ }else if(['supplier','factory','warehouse'].includes(key)&&chosen){
+  const offers=SupplyInsights.objectiveOffers(db.bid_history[chosen.id],info.name,participant);
+  if(offers.length){
+   current=offers.find(b=>b.won>0)||offers[0];const values=offers.filter(b=>b.displayObjective!==null),max=Math.max(1,...values.map(b=>b.displayObjective));
+   const label=key==='warehouse'?'Modeled cost':key==='supplier'?'Expected bid revenue':'Expected bid profit';
+   summary=objectiveMetric(label,current.displayObjective==null?'Not recorded':money(current.displayObjective))+objectiveMetric('Participant',current.name)+objectiveMetric('Quoted units',num(current.qty))+objectiveMetric('Award',current.won?num(current.won)+' units':'Not awarded');
+   const calculation=current.displayObjective==null?'':key==='supplier'?money(current.unit)+' x '+num(current.qty)+' x '+current.award_probability+' = '+money(current.displayObjective):key==='factory'?'('+money(current.price)+' - '+money(current.cost)+') x '+current.award_probability+' = '+money(current.displayObjective):'Modeled handling cost = '+money(current.displayObjective);
+
+   evidence='<div class="objective-evidence-title"><h3>Recorded offer calculation</h3><span class="objective-data-label">Ledger</span></div><div class="objective-offer-name">'+esc(current.name)+' <span>'+esc(current.won?'Awarded '+current.won+' units':'Not awarded')+'</span></div><div class="objective-metrics">'+objectiveMetric('Quoted units',num(current.qty))+objectiveMetric('Quote',key==='supplier'?money(current.unit)+'/unit':money(current.price))+objectiveMetric('Assumed award chance',current.award_probability==null?'Not recorded':Math.round(current.award_probability*100)+'%')+objectiveMetric(label,current.displayObjective==null?'Not recorded':money(current.displayObjective))+'</div>'+(calculation?'<div class="objective-calculation">'+esc(calculation)+'</div>':'')+(values.length?'<div class="objective-bars"><h4>'+label+' by participant'+(key==='warehouse'?' · lower is better':' · higher is better')+'</h4>'+values.map(b=>objectiveBar(b.name,money(b.displayObjective),100*b.displayObjective/max,num(b.qty)+' quoted units · '+(b.won?'Awarded '+b.won:'Not awarded'),!!b.won)).join('')+'</div>':'<p class="objective-note">This order predates objective recording. Missing values are not reconstructed.</p>')+'<details class="objective-details"><summary>View recorded bid calculations</summary>'+table(['Participant','Quoted units','Quote','Markup','Assumed P(award)',label,'Award'],offers.map(b=>[esc(b.name),num(b.qty),key==='supplier'?money(b.unit)+'/unit':money(b.price),b.markup==null?'Not recorded':b.markup+'%',b.award_probability==null?'Not recorded':Math.round(b.award_probability*100)+'%',b.displayObjective==null?'Not recorded':money(b.displayObjective),b.won?'Won '+b.won:'Not awarded']))+'</details><p class="objective-note">'+(key==='warehouse'?'Modeled holding and handling cost, not actual expense.':'Expected values use modeled award probabilities; they are not actual earnings.')+' Quotes can cover different quantities.</p>';
+  }
+ }
+ const liveEvidence=evidence!==example;
+ const stateId=JSON.stringify([key,chosen?.id??'',participant]);
+ const scenario=objectiveScenario(key,decision,current);
+ let state=objectiveStates.get(stateId);
+ if(!state){state={tab:'',values:Object.fromEntries(scenario.fields.map(f=>[f[0],f[2]]))};objectiveStates.set(stateId,state);if(objectiveStates.size>250)objectiveStates.delete(objectiveStates.keys().next().value);}
+ state.scenario=scenario;state.key=key;
+ const tabs=[['preview','What-if calculator'],['recorded','Recorded breakdown'],['model','Inputs, constraints & KPIs']];
+ const model='<div class="objective-model-description"><p>'+esc(info.description)+'</p><dl class="objective-symbols">'+design.symbols.map(([symbol,desc])=>'<div><dt>'+esc(symbol)+'</dt><dd>'+esc(desc)+'</dd></div>').join('')+'</dl></div><div class="objective-info-grid"><div class="objective-info"><h3>Modeled inputs</h3><dl>'+design.inputs.map(([label,desc])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(desc)+'</dd></div>').join('')+'</dl></div><div class="objective-info"><h3>Decision constraints</h3><ul class="objective-checks">'+design.constraints.map(text=>'<li>'+esc(text)+'</li>').join('')+'</ul></div><div class="objective-info"><h3>Evaluation KPIs</h3><ul class="objective-kpis">'+design.metrics.map(text=>'<li>'+esc(text)+'</li>').join('')+'</ul><a class="link" href="#evaluation">Model &amp; KPI evaluation</a></div></div>'+example;
+ return '<section class="panel objective-panel objective-compact" data-objective-state="'+esc(stateId)+'" data-objective-order="'+esc(chosen?.id??'')+'" style="--objective-accent:'+design.accent+'"><div class="objective-head"><div><h2>'+esc(info.name)+' objective function</h2><div class="objective-formula">'+esc(info.formula)+'</div></div>'+context+'</div><div class="objective-body"><div class="objective-summary"><div class="objective-summary-title"><span>'+esc(design.verb)+'</span><small>'+(liveEvidence?'Ledger · selected order':'Illustrative · no recorded calculation')+'</small></div><div class="objective-metrics">'+summary+'</div></div><div class="objective-toolbar"><div class="objective-tabs">'+tabs.map(([id,label])=>'<button type="button" class="objective-tab" data-objective-tab="'+id+'" aria-expanded="'+(state.tab===id)+'">'+esc(label)+'</button>').join('')+'</div></div><div data-objective-pane="preview" '+(state.tab==='preview'?'':'hidden')+'>'+objectiveLab(key,state)+'</div><div data-objective-pane="recorded" '+(state.tab==='recorded'?'':'hidden')+'><div class="objective-evidence">'+evidence+'</div></div><div data-objective-pane="model" '+(state.tab==='model'?'':'hidden')+'>'+model+'</div></div></section>';
+}
+const selectedProvider={};
 function roleLinks(o){
  return '<div class="perspectives"><span>Follow this order</span>'+['overview',...Object.keys(roleObjectives)].map(k=>{
  const url=k==='overview'?'orders':k;
@@ -409,23 +677,19 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('[data-perspective]');
  if(!a)return;
  const o=db.orders.find(x=>x.id===a.dataset.perspective);
- if(a.hash.startsWith('#orders/')&&o){storeName=o.customer;store.setItem('supplychain-retailer',storeName);flight=null;flightQueue=[];latestMessage=null}
- const key=a.hash.split('/')[0].slice(1);delete selectedProvider[key];delete direction[key];
+ if(a.hash.startsWith('#orders/')&&o){storeName=selectRetailer(o.customer);store.setItem('supplychain-retailer',storeName);flight=null;flightQueue=[];latestMessage=null}
+ const key=a.hash.split('/')[0].slice(1);delete selectedProvider[key];
 });
 document.addEventListener('change',e=>{
  const key=route()[0];
- if(e.target.id==='provider'||e.target.id==='direction'){
-  (e.target.id==='provider'?selectedProvider:direction)[key]=e.target.value;render()
+ if(e.target.id==='provider'){
+  selectedProvider[key]=e.target.value;delete objectiveSelection[key];render()
+ }else if(e.target.dataset.objectiveRole){
+  objectiveSelection[e.target.dataset.objectiveRole]=e.target.value;render()
  }
 });
 function choose(id,caption,items,selected){
  return '<label class="priority-select">'+caption+'<select id="'+id+'">'+items.map(([v,l])=>'<option value="'+esc(v)+'" '+(selected===v?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>'
-}
-function roleLog(key,id,orders){
- const role=routes[key],way=direction[key]||'all';
- const list=db.events.filter(e=>(!id||e.order_id===id)&&(!orders||orders.has(e.order_id))&&
- ((way!=='out'&&e.recipient===role)||(way!=='in'&&e.sender===role)));
- return panel(role+' messages',events(list.slice(0,40)),choose('direction','Show',[['all','Both directions'],['in','Received'],['out','Sent']],way))
 }
 function agentView(key,id){
  const role=routes[key],broker=key==='coordinator',supply=key==='supplier';
@@ -438,60 +702,41 @@ function agentView(key,id){
  const who=selectedProvider[key]||'';
  const filter=(name)=>!who||name===who;
  const bids=orders.flatMap(o=>(db.bid_history[o.id]||[]).filter(b=>b.role===role&&filter(b.name)).map(b=>({...b,o})));
- const wins=bids.filter(b=>b.won>0);
- const jobs=new Set(wins.map(b=>b.o.id));
- const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
- const action=broker?'<div class="row-actions">'+button('New order','order')+
-   button(db.market.running?'Pause simulation':'Start simulation',db.market.running?'market_stop':'market_start','secondary')+'</div>':
-   choose('provider','Participant',[['','All participants'],...names.map(n=>[n,n])],who)+button('Order products manually','order','secondary');
+ const action=broker?'<div class="row-actions">'+button('Edit preferences','agent_preferences')+
+   button(db.market.running?'Pause simulation':'Start simulation',db.market.running?'market_stop':'market_start','primary')+button('Live communication','simulation_monitor','secondary')+'</div>':
+   choose('provider','Participant',[['','All participants'],...names.map(n=>[n,n])],who)+button('Edit preferences','agent_preferences');
  let html=(id?'<a class="crumb-back" href="#'+key+'">← All '+role.toLowerCase()+' activity</a>':'')+
  (broker&&!order?heading('Operations','Coordinator','Review sourcing decisions, open commitments and fulfillment across retailers.',action):heading('Intelligent agent',role,roleObjectives[key],broker?'':action));
  if(order)html+=roleLinks(order)+panel(order.id+' · '+order.customer+' · '+order.sku+' × '+order.qty,'<div class="pad">'+stateTag(order)+' &nbsp; '+esc(order.tracking||'')+'</div>',
    handoffButton(order,role));
- else html+='<p><a class="link" href="Planning.html?role='+key+'">View the '+role.toLowerCase()+' forecast perspective</a></p>';
+ html+=objectivePanel(key,order,who);
  if(broker){
-  if(!order)html+=supplyNetwork()+deliveryPerformance(db.delivery_kpis);
-  const evaluated=orders.filter(o=>ranked(o).length);
-  html+=stats([['Orders',orders.length],['Awaiting a route',orders.filter(o=>db.decisions[o.id]&&!ranked(o).length).length],['Routes scored',sum(evaluated,o=>ranked(o).length)],['Awards',evaluated.length]]);
-  html+=panel('Contract decisions',orders.length?table(['Order','Store','Plans','Selected route','Total','ETA','Score','Status'],orders.map(o=>{
-   const r=ranked(o),w=r[0];return [link(o),esc(o.customer),r.length,w?esc([w.factory,w.warehouse,w.carrier].join(' → ')):'Pending',w?money(w.cost):'—',w?w.speed+' days':'—',w?w.score.toFixed(2):'—',stateTag(o)]
-  })):startHint());
+  if(!order)html+=supplyNetwork();
+  const awarded=orders.filter(o=>SupplyInsights.hasRecordedContract(db.decisions[o.id]));
+  html+=panel('Contract decisions',awarded.length?table(['Order','Store','Plans','Selected route','Total','ETA','Score','Status'],awarded.map(o=>{
+   const r=ranked(o),w=r[0];return [link(o),esc(o.customer),r.length,esc([w.factory,w.warehouse].join(' → ')),money(w.cost),w.speed+' days',w.score.toFixed(2),stateTag(o)]
+  })):empty('No recorded contracts yet','Start the simulation or create a new order. Only completed route awards appear here; pending orders remain in Orders.'));
   if(order)html+=decisionPanel(order)+evidencePanel(order)
  }else{
-  const requests=orders.filter(o=>o.origin_role===role&&filter(o.customer));
-  html+=panel('My manual orders',requests.length?table(['Order','Participant','SKU','Units','Status'],requests.map(o=>[link(o),esc(o.customer),esc(o.sku),o.qty,stateTag(o)])):empty('No manual orders','Use Order products manually to request a product through the coordinator.'));
-  const valued=sum(wins,b=>supply?b.unit*b.won:b.price);
-  html+='<div class="stats">'+[['Offers',bids.length],['Awards',wins.length],['Awarded units',sum(wins,b=>b.won)],[supply?'Contract revenue':'Contract fees',money(valued)]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>';
-  const open=wins.filter(b=>b.o.stage!=='Delivered');
-  const work={factory:['Production queue','Awaiting materials','In production'],warehouse:['Receipt and dispatch','Awaiting warehouse receipt','Ready to dispatch'],supplier:['Material commitments','Awaiting materials']}[key];
-  const pending=open.filter(b=>work.includes(b.o.stage));
-  const jobCell=b=>b.o.hold?'On hold':({factory:'Build '+b.won+' units',warehouse:b.o.reserved+' reserved',supplier:'Release '+b.won+' units'})[key];
-  html+=panel(work[0],pending.length?table(['Order','Participant','SKU','Units','Stage','Task / reference'],pending.map(b=>[link(b.o),esc(b.name),esc(b.o.sku),b.won,stateTag(b.o),esc(jobCell(b))])):orders.length?empty('No work at this stage','Awards and completed work appear below.'):startHint());
   const rows=bids.map(b=>[link(b.o),esc(b.name),esc(b.o.sku),b.qty,b.accepted?supply?money(b.unit)+'/unit':money(b.price):'—',...(supply?[]:[b.accepted?money(b.cost):'—',b.accepted?money(b.profit):'—']),b.days?b.days+' d':'—',b.won?'<span class="tag">Won '+b.won+'</span>':b.accepted?'Lost':'Declined',stateTag(b.o)]);
   html+=panel('Bid history',rows.length?table(['Order','Participant','SKU','Offered','Quote',...(supply?[]:['Cost','Bid profit']),'Lead','Decision','Order stage'],rows):empty('No matching bids',id&&ranked(order)[0]?.factory==='From stock'&&(supply||key==='factory')?'Finished stock covered this order. No material or production bid was needed.':'New quotes appear when the coordinator runs an auction. Older orders may have only a message history.'));
-  if(supply){
-   const offers=db.offers.filter(b=>filter(b.supplier)&&(!order||b.sku===order.sku));
-   html+=panel('Available materials',offers.length?table(['Supplier','SKU','Free units','Base rate','Lead','Reliability',''],offers.map(b=>[esc(b.supplier),esc(b.sku),b.available,money(b.cents),b.days+' d',b.reliability+'%',button('Edit','offer','secondary','data-offer="'+b.id+'"')])):empty('No offers','Register a product and enter supplier terms.'),button('Add offer','offer','secondary'));
-  }else{
-   if(key==='warehouse')html+=panel('Shared warehouse inventory',table(['SKU','Product','Free','Reserved'],db.products.filter(p=>!order||p.sku===order.sku).map(p=>[esc(p.sku),esc(p.name),p.stock,sum(db.orders.filter(o=>o.sku===p.sku),o=>o.reserved)])),'<a class="link" href="#inventory">Receive stock →</a>');
-   html+=panel('Service terms',table(['Participant','Base fee / unit','Batch size','Days / batch','Reliability'],db.services[role].filter(b=>filter(b.name)).map(b=>[esc(b.name),money(b.rate),b.batch,b.days,b.reliability+'%'])))
-  }
+
  }
- if(who)html+='<p class="muted">Messages include role-wide exchanges for orders involving '+esc(who)+'.</p>';
- return html+roleLog(key,id,who?new Set(bids.map(b=>b.o.id)):null)
+ return html;
 }
 function startHint(){return '<div class="pad">Open the <a class="link" href="#coordinator">Coordinator workspace</a> to place an order.</div>'}
 function systemView(){
  const keys=['coordinator','overview','factory','warehouse','supplier'];
- return heading('System overview','Five agent workspaces','Follow an order from the retailer’s request through sourcing, production and delivery.')+
+ return heading('System overview','Five agent workspaces','The five intelligent agents are Retailer, Coordinator, Supplier, Factory and Warehouse. All four operational agents communicate only through the Coordinator. Customers provide external demand; physical goods still move between facilities.')+
  '<div class="perspectives">'+keys.map(k=>'<a href="#'+k+'">'+routes[k]+'</a>').join('')+'</div>'+
  supplyNetwork()+
- panel('Forecasting and order explanations','<div class="pad"><p><a class="link" href="Planning.html">Replenishment planning</a> uses recorded demand to estimate the release deadline.</p><p>The server ranks bids and stores the decision and evidence in SQLite. The order knowledge endpoint supports Groq with the default model <code>llama-3.3-70b-versatile</code> when <code>GROQ_API_KEY</code> is configured.</p></div>')+
+ panel('System architecture and data flow','<div class="pad" style="text-align:center"><div style="border:1px solid #48716a;border-radius:9px;padding:14px"><b>Five agent workspaces / Web UI</b><p>Historical observations · orders · bids · human confirmations</p></div><p>↓ HTTP JSON API ↑</p><div style="border:1px solid #48716a;border-radius:9px;padding:14px"><b>Python server + background agent worker</b><p>Validates commands and executes deterministic sourcing / recovery</p></div><p>↓ reads and writes ↑</p><div class="stats"><div class="stat"><small>Prediction</small><strong>Ridge regression</strong><p>Demand → shortage → release date</p></div><div class="stat"><small>Decision</small><strong>Route ranking</strong><p>Feasible bids + balanced stakeholder utility</p></div><div class="stat"><small>Knowledge</small><strong>Retrieval + Groq</strong><p>Evidence → cited explanation</p></div><div class="stat"><small>Persistence</small><strong>SQLite</strong><p>Orders · bids · stock · events</p></div></div></div>')+
+ panel('Model configuration','<div class="pad"><p><b>Forecast model:</b> Ridge regression, α = 0.25. Forecasting and route awards are deterministic; the LLM does not approve or execute orders.</p><p><b>LLM provider:</b> '+esc(db.model_info?.provider||'Groq')+' · <b>Model:</b> <code>'+esc(db.model_info?.model||'llama-3.3-70b-versatile')+'</code></p><p><b>Provider status:</b> '+(db.model_info?.configured?'API key configured; live provider response not verified.':'Local retrieval mode; Groq API key not configured (or server predates status endpoint).')+'</p><p><a class="link" href="#evaluation">Evaluate models and grounded answers</a> · <a class="link" href="#planning">Operational planning</a></p></div>')+
  (store.getItem("supplychain-six-v1")?panel('Previous browser simulation','<div class="pad"><p>Download the prior records for reference. Current orders use the SQLite ledger.</p>'+button("Export previous records","export_legacy","secondary")+'</div>'):"")
 }
 function demandView(){
  const sim=db.market,items=sim.shelves,total=f=>items.reduce((n,b)=>n+f(b),0);
- const controls='<div class="row-actions"><a class="link" href="#coordinator">Coordinator controls</a>'+
+ const controls='<div class="row-actions">'+button(sim.running?'Pause simulation':'Start simulation',sim.running?'market_stop':'market_start')+button('Live communication','simulation_monitor','secondary')+
    (items.length?button('Apply demand spike','market_demand','secondary'):'')+'</div>';
  return heading('Evaluation','Market simulation','Apply a demand spike to inspect shelf stock, unmet demand and the retailer’s reorder decision.',controls)+
  stats([['Products',items.length],['Units purchased',total(b=>b.sold)],['Units on shelves',total(b=>b.shelf)],['Incoming units',total(b=>b.pending)]])+
@@ -508,10 +753,13 @@ const money = cents => new Intl.NumberFormat("en-US",{style:"currency",currency:
 const num = value => Number(value).toLocaleString();
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const time = value => new Date(value).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
-let storeName=store.getItem("supplychain-retailer")||"Retailer A";
-const sameStore=name=>name.trim().toLowerCase()===storeName.trim().toLowerCase();
+const retailerNames=()=>["Retailer A","Retailer B"];
+const retailerLabel=name=>String(name??"").trim().toLowerCase()==="freshway market"?"Retailer A":name;
+const selectRetailer=name=>String(retailerLabel(name)??"").trim().toLowerCase()==="retailer b"?"Retailer B":"Retailer A";
+let storeName=selectRetailer(store.getItem("supplychain-retailer"));
+const sameStore=name=>String(retailerLabel(name)??"").trim().toLowerCase()===storeName.toLowerCase();
 const myOrders=()=>db.orders.filter(o=>sameStore(o.customer));
-const routes={architecture:"System overview",overview:"Retailer",factory:"Factory",warehouse:"Warehouse",supplier:"Supplier",coordinator:"Coordinator",customers:"Market simulation",orders:"Orders",inventory:"Inventory",suppliers:"Suppliers"};
+const routes={architecture:"System overview",overview:"Retailer",factory:"Factory",warehouse:"Warehouse",supplier:"Supplier",coordinator:"Coordinator",customers:"Market simulation",orders:"Orders",inventory:"Inventory",suppliers:"Suppliers",evaluation:"Model & KPI evaluation",withdrawal:"Withdrawal benchmark",forecast:"Forecast benchmark",planning:"Replenishment planning",recovery:"Allocation lab",baseline:"Saved withdrawal baseline"};
 const stages=["Awaiting stock","Awaiting materials","In production","Awaiting warehouse receipt","Ready to dispatch","In transit","Delivered"];
 const steps=["Retry planning","Confirm materials received","Confirm production complete","Confirm warehouse receipt","Record dispatch","Confirm retailer delivery"];
 const stateTag=o=>'<span class="tag '+(o.hold||o.stage===stages[0]?'warn':o.stage==="In transit"?'blue':'')+'">'+esc(
@@ -528,30 +776,17 @@ function stats(items){
   return '<div class="stats">'+items.map(([label,value])=>'<div class="stat"><small>'+esc(label)+'</small><strong>'+
     (typeof value==="number"?num(value):esc(value))+'</strong></div>').join("")+'</div>';
 }
-function deliveryPerformance(kpis){
-  return panel("Actual delivery performance",'<div class="pad">'+stats([
-    ["On time",kpis.on_time],["Delivered late",kpis.late],["Overdue and open",kpis.overdue],
-    ["On-time rate",kpis.on_time_rate==null?"—":kpis.on_time_rate+"%"]
-  ])+'<p class="muted">'+num(kpis.confirmed_with_deadline)+' confirmed deliveries with buyer deadlines · '+
-  num(kpis.open)+' open before deadline · '+num(kpis.unfulfilled)+' unfulfilled with a deadline.</p>'+
-  '<p class="muted">The rate uses confirmed deliveries with buyer deadlines. Deadlines end at 23:59 UTC on the selected date.</p></div>');
-}
 function orderTable(orders){
-  if(!orders.length)return empty("No orders here",myOrders().length?"Try another search or status.":"Select Order products manually to start your first order.");
-  return table(["Order","Retailer","SKU","Units","Status","Created"],orders.map(o=>['<a class="link mono" href="#orders/'+o.id+'">'+o.id+'</a>',esc(o.customer),esc(o.sku),num(o.qty),stateTag(o),esc(time(o.created))]));
+  if(!orders.length)return empty("No orders here",myOrders().length?"Try another search or status.":"Use the Orders tab or start a simulation to create your first order.");
+  return table(["Order","Retailer","SKU","Units","Status","Created"],orders.map(o=>['<a class="link mono" href="#orders/'+o.id+'">'+o.id+'</a>',esc(retailerLabel(o.customer)),esc(o.sku),num(o.qty),stateTag(o),esc(time(o.created))]));
 }
 function events(items){return items.length?items.map(e=>'<div class="event"><small>'+esc(time(e.at))+' · '+esc(e.order_id||"Workspace")+'</small><b>'+esc(e.sender)+' → '+esc(e.recipient)+'</b><p>'+esc(e.message)+'</p></div>').join(""):empty("No activity yet","Stock receipts, agent decisions and fulfillment confirmations appear here.");}
-function supplyNetwork(){return '<section class="panel topology"><div class="panel-head"><h2>Supply network</h2><span class="micro" id="feed-status">Connecting</span></div><div class="map-wrap"><canvas id="network" role="img" aria-label="Live agent communications on the supply network"></canvas></div><div class="map-caption" id="feed-caption" aria-live="polite"></div></section>'}
-const retailerNames=()=>[...new Set([storeName,...db.orders.filter(o=>o.origin_role==="Retailer").map(o=>o.customer)])];
+function supplyNetwork(){return '<section class="panel topology"><div class="panel-head"><h2>Agent communication network</h2><span class="micro" id="feed-status">Connecting</span></div><div class="map-wrap"><canvas id="network" role="img" aria-label="Star topology: Retailer, Supplier, Factory and Warehouse each connect only to the Coordinator"></canvas></div><div class="map-caption" id="feed-caption" aria-live="polite"></div></section>'}
 function overview(){
   const mine=myOrders();
-  const active=mine.filter(o=>!["Delivered","Unfulfilled"].includes(o.stage));
-  const queue=[["Awaiting stock",active.filter(o=>!o.hold&&o.stage===stages[0]).length],["Ready to dispatch",active.filter(o=>!o.hold&&o.stage===stages[4]).length],["In transit",active.filter(o=>!o.hold&&o.stage===stages[5]).length],["On hold",active.filter(o=>o.hold).length]];
-  return heading("Intelligent agent","Retailer","Review commitments and record supplier or delivery exceptions.",'<div class="row-actions">'+choose("retailer-participant","Retailer",retailerNames().map(n=>[n,n]),storeName)+button("New order","order")+'</div>')+
-    stats([["Open orders",active.length],["Units ordered",mine.reduce((s,o)=>s+o.qty,0)],["Allocated finished units",active.reduce((s,o)=>s+o.reserved,0)],["Delivered orders",mine.filter(o=>o.stage==="Delivered").length]])+
-    '<div class="hero-grid"><section class="panel attention"><div class="panel-head"><h2>My fulfillment queue</h2></div><div class="load">'+queue.map(([label,n])=>'<a class="queue-line" href="#orders" data-filter="'+esc(label)+'"><span><i></i>'+label+'</span><b>'+num(n)+'</b></a>').join("")+'</div></section></div>'+
-    panel("Retailer orders",orderTable(mine))+
-    roleLog("overview",null,new Set(mine.map(o=>o.id)));
+  return heading("Intelligent agent","Retailer","Review commitments and record supplier or delivery exceptions.",'<div class="row-actions">'+choose("retailer-participant","Retailer",retailerNames().map(n=>[n,n]),storeName)+button("Edit preferences","agent_preferences")+'</div>')+
+    objectivePanel('overview')+
+    panel("Retailer orders",orderTable(mine));
 }
 function filteredOrders(){
   const q=search.toLowerCase().trim();
@@ -586,10 +821,10 @@ function recoveryPanel(o){
     const late=(plan,promise)=>plan?o.qty-onTime(plan,promise):0;
     const sourcing=plan=>plan.parts.map(part=>part.supplier+' × '+part.qty).join(", ")||"Warehouse stock";
     const date=value=>value==null?"—":"Day "+value;
-    const dispatch=plan=>date(plan.speed-plan.bids.find(bid=>bid.role==="Carrier").days);
+    const dispatch=plan=>date(plan.speed);
     const delta=after?after.cost-before.cost:null;
     const pct=plan=>plan?plan.reliability.toFixed(2)+"%":"—";
-    body='<p><strong>'+esc(round.supplier)+' withdrew after acceptance.</strong> The order kept '+num(round.finishedReserved)+
+    body=(before.historical_configuration?'<p class="notice">Historical award totals and dates are retained as originally recorded; the new configuration is not directly comparable.</p>':'')+'<p><strong>'+esc(round.supplier)+' withdrew after acceptance.</strong> The order kept '+num(round.finishedReserved)+
       ' finished units at withdrawal. The original promise was '+esc(round.originalDue?time(round.originalDue):date(deadline))+'.</p>'+
       stats([["Recovery time",after?elapsed.toFixed(2)+" s":round.timedOutAt?"Timed out":"Pending"],["Delivery promise",round.afterDue?time(round.afterDue):date(after?.speed)],
         ["Estimated total change",delta==null?"—":(delta>0?"+":"")+money(delta)],["Delivered so far",num(o.stage==="Delivered"?o.qty:0)+" / "+num(o.qty)]])+
@@ -616,13 +851,12 @@ function recoveryPanel(o){
         recoveryChart("Estimated route cost",[
           ["Original",before.cost,money(before.cost)],
           ["Replacement",after.cost,money(after.cost),"after"],
-        ],Math.max(before.cost,after.cost),"USD, including procurement, production, handling and transport")+'</div>';
+        ],Math.max(before.cost,after.cost),"USD, including procurement, production and handling")+'</div>';
     }
     body+=table(["KPI","Accepted before withdrawal","Current recovery"],[
       ["Material commitments",esc(sourcing(before)),after?esc(sourcing(after)):"Pending"],
       ["Procurement cost",money(before.fees[0]),after?money(after.fees[0]):"—"],
-      ["Transport cost",money(before.fees[3]),after?money(after.fees[3]):"—"],
-      ["Warehouse → carrier",esc(before.warehouse+" → "+before.carrier),after?esc(after.warehouse+" → "+after.carrier):"Awaiting award"],
+      ["Warehouse handoff",esc(before.warehouse),after?esc(after.warehouse):"Awaiting award"],
       ["Estimated dispatch / delivery",esc(round.beforeDue?time(round.beforeDispatch)+" / "+time(round.beforeDue):dispatch(before)+" / "+date(before.speed)),
        after?esc(round.afterDue?time(round.afterDispatch)+" / "+time(round.afterDue):dispatch(after)+" / "+date(after.speed)):"—"],
       ["Modeled reliability",pct(before),pct(after)],
@@ -664,14 +898,14 @@ function orderDetail(id){
   const deliveryStatus={on_time:"On time",late:"Late",overdue:"Overdue",unfulfilled:"Unfulfilled",open:"Open",
     unconfirmed:"Awaiting actual confirmation"};
   return '<a class="crumb-back" href="#orders">← My orders</a>'+heading("Retailer order",o.customer,o.id+" · "+time(o.created),stateTag(o))+
-    roleLinks(o)+recoveryPanel(o)+decisionPanel(o)+evidencePanel(o)+'<div class="detail-grid stack">'+panel("Fulfillment",'<div class="pad">'+(o.hold?'<p class="notice">On hold · '+esc(o.hold)+'</p>':'')+'<div class="metrics">'+
+    roleLinks(o)+objectivePanel('overview',o)+recoveryPanel(o)+decisionPanel(o)+evidencePanel(o)+'<div class="detail-grid stack">'+panel("Fulfillment",'<div class="pad">'+(o.hold?'<p class="notice">On hold · '+esc(o.hold)+'</p>':'')+'<div class="metrics">'+
       metric("Control",o.supervised?"Agent sourcing · operator confirmations":o.agent_phase?"Simulation":"Operator")+metric("SKU",o.sku)+metric("Ordered",o.qty)+metric("Reserved",o.reserved)+metric("Build quantity",o.build)+
       (o.release_at?metric("Scheduled release",time(o.release_at)):"")+
       (o.buyer_due_at?metric("Buyer delivery deadline",o.buyer_due_at.slice(0,10)+" · end of day UTC")+
         metric("Against buyer deadline",deliveryStatus[o.buyer_delivery_status]):"")+
       (o.first_due?metric("Original delivery promise",time(o.first_due)):"")+
       (o.current_due?metric("Current delivery estimate",time(o.current_due)):"")+(o.dispatch_due?metric("Expected dispatch",time(o.dispatch_due)):"")+
-      (o.delivered_at?metric("Delivery confirmed",time(o.delivered_at)):"")+'</div><p>Current stage · <b>'+esc(o.stage)+'</b></p>'+(o.tracking?'<p>Carrier · '+esc(o.carrier)+'<br>Tracking · '+esc(o.tracking)+'</p>':'')+'<div class="row-actions">'+actions+'</div></div>')+
+      (o.delivered_at?metric("Delivery confirmed",time(o.delivered_at)):"")+'</div><p>Current stage · <b>'+esc(o.stage)+'</b></p>'+(o.tracking?'<p>Dispatch reference · '+esc(o.tracking)+'</p>':'')+'<div class="row-actions">'+actions+'</div></div>')+
     panel("Material allocations",allocations.length?table(["Supplier","Units","Cost"],allocations.map(p=>[esc(p.supplier),num(p.qty),money(p.qty*p.cents)]))+'<div class="pad">Procurement total · <b>'+money(cost)+'</b></div>':empty("No purchased material","Allocations appear when the factory sources a shortfall."))+'</div><div class="stack">'+panel("Order history",events(db.events.filter(e=>e.order_id===id).reverse()))+'</div>';
 }
 function inventory(){
@@ -683,16 +917,22 @@ function suppliers(){
     panel("Sourcing offers",db.offers.length?table(["Supplier","SKU","Free material","Unit price","Lead time","Reliability",""],db.offers.map(o=>[esc(o.supplier),esc(o.sku),num(o.available),money(o.cents),o.days+" days",o.reliability+"%",button("Edit","offer","secondary",'data-offer="'+o.id+'"')])):empty("No sourcing offers","Add an offer for a registered SKU. The factory compares price, lead time and reliability when stock is short."));
 }
 function route(){
-  const [key,id]=location.hash.slice(1).split("/");
-  if(key==="carrier")return ["orders",id];
+  const {key,id}=WorkspaceTabs.parse(location.hash);
   return [Object.hasOwn(routes,key)?key:"coordinator",id];
 }
+const embeddedTools=WorkspaceTabs.create(document.getElementById("tool-view"),location.href,hash=>{location.hash=hash;});
 function render(){
   if(!db)return;
   const [key,id]=route();
   $("#crumb").textContent=routes[key];document.title="SupplyChainAI | "+routes[key];
-  document.querySelectorAll("nav a").forEach(a=>{const active=a.hash==="#"+key;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  document.querySelectorAll("nav a").forEach(a=>{const active=a.hash==="#"+({baseline:"withdrawal",recovery:"forecast"}[key]||key);a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   resizeMap?.disconnect();
+  if(WorkspaceTabs.source(location.hash)){
+    view.hidden=true;
+    embeddedTools.show(location.hash,routes[key]);
+    return;
+  }
+  embeddedTools.hide();view.hidden=false;
   const pages={architecture:systemView,...Object.fromEntries(Object.keys(roleObjectives).map(k=>[k,()=>agentView(k,id)])),customers:demandView,overview,orders:id?()=>orderDetail(id):orderDesk,inventory,suppliers};
   const expanded=view.dataset.orderId===id && view.querySelector(".rankings")?.open;
   const sameOrder = Boolean(id && view.dataset.orderId === id);
@@ -717,11 +957,12 @@ function render(){
   if(expanded && view.querySelector(".rankings"))view.querySelector(".rankings").open=true;
   const canvas=$("#network");
   if(canvas){attachNetwork(canvas);}
-  if(keep&&["provider","direction"].includes(input?.id))document.getElementById(input.id)?.focus({preventScroll:true});
+  if(keep&&(input?.id==="provider"||input?.dataset?.objectiveRole))document.getElementById(input.id)?.focus({preventScroll:true});
 }
 function signal(online){
   $("#connection").textContent=online?"Connected · SQLite":"Server disconnected";
   $("#connection").classList.toggle("off",!online);
+  simulationMonitor.update({online});
 }
 async function request(url,data){
   const options=data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)};
@@ -734,9 +975,9 @@ async function request(url,data){
 }
 async function refresh(){
   const version=++refreshVersion;
-  try{const next=await request("/api/state");if(version!==refreshVersion)return;db=next;signal(true);
-    if(feedCursor===null)feedCursor=db.events[0]?.seq||0;
-    if(!modal.open && !["search","filter"].includes(document.activeElement?.id))render();
+  try{const next=await request("/api/state");if(version!==refreshVersion)return;db=SupplyInsights.currentWorkspace(next);signal(true);simulationMonitor.update({running:db.market.running,recent:db.events});
+    if(feedCursor===null)feedCursor=next.events[0]?.seq||0;
+    if(!modal.open && !["search","filter"].includes(document.activeElement?.id) && !document.activeElement?.hasAttribute("data-objective-input"))render();
     else if(!view.querySelector("form,section"))render();
   }
   catch(e){signal(false);if(!db)view.innerHTML=panel("Workspace unavailable",'<div class="pad">Start the operations server with Launch.cmd. '+button("Retry","refresh","secondary")+'</div>');else notify("Connection lost. Refresh to reconnect.");}
@@ -766,13 +1007,30 @@ function openForm(action,target){
   if(action==="delegate"){const o=db.orders.find(o=>o.id===route()[1]);editing.order=o.id;editing.expected=o.stage;editing.supervised=true;title="Delegate this order";save="Start agents";html="<p>Agents will coordinate the remaining sourcing. Operators confirm physical handoffs.</p>";}
   if(action==="product"){title="Register product";save="Add product";html=field("sku","SKU","text","","maxlength=40")+field("name","Product name","text","","maxlength=100")+whole("quantity","Opening finished stock");}
   if(action==="receive"){title="Receive finished stock";save="Post receipt";html=skuSelect(target.dataset.sku,true)+whole("quantity","Units received",1,1);}
+  if(action==="agent_preferences"){
+    const role=routes[route()[0]],policy=db.agent_preferences||{};
+    editing.role=role;title=role+" preferences";save="Save preferences";
+    const choice=(label,options,value)=>'<div class="field"><label for="f-value">'+esc(label)+'</label><select name="value" id="f-value">'+options.map(([v,text])=>'<option value="'+v+'" '+(v===value?'selected':'')+'>'+esc(text)+'</option>').join("")+'</select></div>';
+    if(role==="Retailer"){
+      html='<p class="muted">Choose the retailer and set the relative importance of cost, lead time and reliability. These weights apply to future orders from this retailer.</p><div class="field"><label for="f-customer">Retailer</label><select name="customer" id="f-customer">'+retailerNames().map(n=>'<option '+(n===storeName?'selected':'')+' value="'+esc(n)+'">'+esc(n)+'</option>').join("")+'</select></div>'+preferenceFields();
+    }else if(role==="Coordinator"){
+      html='<p class="muted">Balance overall stakeholder utility against the least satisfied active agent. The average utility receives the remaining percentage.</p>'+whole("value","Minimum-utility weight (%)",policy.Coordinator??30,0,100)+'<small>Default: 70% mean utility + 30% minimum utility. Higher minimum weight prioritizes the least-served role.</small>';
+    }else if(role==="Supplier"){
+      html='<p class="muted">The Supplier maximizes expected bid revenue among permitted markups, using its assumed award probabilities.</p>'+choice("Maximum allowed markup",[[0,"0% - base price only"],[10,"10% - conservative"],[25,"25% - all price options"]],policy.Supplier??25)+'<small>Existing quotations and contracts remain unchanged.</small>';
+    }else if(role==="Factory"){
+      html='<p class="muted">The Factory maximizes expected production profit among allowed cost-covering quotes.</p>'+choice("Maximum allowed markup",[[0,"0% - base fee only"],[10,"10% - conservative"],[25,"25% - all price options"]],policy.Factory??25)+'<small>Modeled production costs and award probabilities remain unchanged.</small>';
+    }else if(role==="Warehouse"){
+      html='<p class="muted">The Warehouse minimizes holding and handling costs. Expedited offers can reduce handling time when feasible and cost-covering.</p>'+choice("Handling preference",[[1,"Allow expedited cost-covering offers"],[0,"Standard handling only"]],policy.Warehouse??1);
+    }
+    html+='<p class="muted">Changes apply to new negotiations, not already committed contracts. Provider preferences apply to the whole agent role.</p>';
+  }
   if(action==="order"){
     const key=route()[0], role=routes[key];
     editing.origin_role=["Factory","Warehouse","Supplier"].includes(role)?role:"Retailer";
     editing.autonomous=true;
     editing.supervised=true;
     title="Create order";save="Submit order";
-    html=field("customer","Requesting participant","text",selectedProvider[key]||storeName,"maxlength=100")+
+    html=(editing.origin_role==="Retailer"?'<div class="field"><label for="f-customer">Retailer</label><select name="customer" id="f-customer">'+retailerNames().map(n=>'<option value="'+n+'" '+(n===storeName?'selected':'')+'>'+n+'</option>').join('')+'</select></div>':field("customer","Requesting participant","text",selectedProvider[key]||storeName,"maxlength=100"))+
       skuSelect()+whole("quantity","Units ordered",1,1)+
       '<div class="field"><label for="f-buyer-deadline">Buyer delivery deadline (optional)</label>'+
       '<input id="f-buyer-deadline" name="buyer_deadline" type="date"><small>End of the selected date in UTC.</small></div>'+
@@ -797,11 +1055,11 @@ function openForm(action,target){
     save=action==="advance"&&order.stage===stages[0]?"Retry planning":"Confirm";
     html='<p class="muted">'+esc(order.id)+' · '+esc(order.customer)+' · '+num(order.qty)+' units</p>';
     if(action==="hold"||action==="release")html+=field("note",action==="hold"?"Issue or reason":"Resolution","text","","maxlength=300");
-    else if(order.stage===stages[4])html+=field("carrier","Carrier","text",db.decisions[order.id]?.ranked[0]?.carrier||"","maxlength=100")+field("tracking","Tracking or dispatch reference","text","","maxlength=100");
+    else if(order.stage===stages[4])html+=field("tracking","Dispatch reference","text","","maxlength=100");
     else html+='<p>'+esc(({"Awaiting stock":"Recheck finished stock and supplier availability.","Awaiting materials":"Confirm that all allocated materials have physically reached the factory.","In production":"Confirm the factory has completed the required units.","Awaiting warehouse receipt":"Confirm the finished units have arrived at the warehouse.","In transit":"Confirm the retailer has received the full order."})[order.stage])+'</p>';
   }
-  $("#modal-title").textContent=title;$("#fields").innerHTML=html;$("#save").textContent=save;$("#form-error").textContent="";if(action==="order"){
-    const key=Object.keys(db.profiles||{}).find(sameStore);
+  $("#modal-title").textContent=title;$("#fields").innerHTML=html;$("#save").textContent=save;$("#form-error").textContent="";if(action==="order"||(action==="agent_preferences"&&editing.role==="Retailer")){
+    const key=Object.keys(db.profiles||{}).find(k=>k.toLowerCase()===storeName.toLowerCase())||Object.keys(db.profiles||{}).find(sameStore);
     if(key)populateWeights(db.profiles[key]);
   }
   modal.showModal();
@@ -816,12 +1074,13 @@ document.addEventListener("click",async e=>{
     setTimeout(()=>URL.revokeObjectURL(url),1000);
     return;
   }
+  if(target?.dataset.do==="simulation_monitor"){
+    simulationMonitor.open(db.events);return;
+  }
   if(target && ["market_start","market_stop"].includes(target.dataset.do)){
     target.disabled=true;
-    try{
-      await request("/api/commands",{action:target.dataset.do,request_id:crypto.randomUUID()});
-      await refresh();
-    }catch(error){notify(error.message);target.disabled=false;}
+    try{await setSimulationRunning(target.dataset.do==="market_start",target.dataset.do==="market_start");}
+    catch(error){notify(error.message);target.disabled=false;}
     return;
   }
   if(target){if(target.dataset.do==="refresh")refresh();else openForm(target.dataset.do,target);}
@@ -833,16 +1092,21 @@ form.addEventListener("change",e=>{
   if(e.target.id==="priority-preset" && priorityPresets[e.target.value])populateWeights(priorityPresets[e.target.value]);
   if(e.target.name==="customer" && $("#priority-preset")){
     const key=Object.keys(db.profiles||{}).find(k=>k.toLowerCase()===e.target.value.trim().toLowerCase());
-    if(key)populateWeights(db.profiles[key]);
+    populateWeights(key?db.profiles[key]:priorityPresets.Balanced);
   }
 });
 modal.addEventListener("cancel",e=>{if(busy)e.preventDefault();});
 form.addEventListener("submit",async e=>{
   e.preventDefault();if(busy)return;
   const data={...editing,...Object.fromEntries(new FormData(form))};
+  if(data.action==="agent_preferences"&&!db.agent_preferences){
+    $("#form-error").textContent="The running server is outdated. Close the old SupplyChainAI server and double-click the updated Launch.cmd.";
+    return;
+  }
   ["quantity","available","days","reliability","offer_id"].forEach(k=>{if(k in data)data[k]=Number(data[k]);});
   if("price" in data){data.cents=Math.round(Number(data.price)*100);delete data.price;}
-  if(data.action==="order"){
+  if(data.action==="agent_preferences"&&data.role!=="Retailer")data.value=Number(data.value);
+  if(data.action==="order"||(data.action==="agent_preferences"&&data.role==="Retailer")){
     data.preferences=weightSummary();
     if(Object.values(data.preferences).reduce((sum,n)=>sum+n,0)!==100){$("#form-error").textContent="The three weights must total 100%.";return;}
     for(const k of Object.keys(data.preferences))delete data[k];
@@ -854,10 +1118,10 @@ form.addEventListener("submit",async e=>{
   try{
     const result=await request("/api/commands",data);modal.close();
     if(data.action==="withdraw_supplier")routeQuestions.delete(data.order);
-    if(data.customer&&(!data.origin_role||data.origin_role==="Retailer")){storeName=data.customer.trim();store.setItem("supplychain-retailer",storeName);}
+    if(data.action!=="agent_preferences"&&data.customer&&(!data.origin_role||data.origin_role==="Retailer")){storeName=selectRetailer(data.customer);store.setItem("supplychain-retailer",storeName);}
     await refresh();
     if(result.order)location.hash=(data.origin_role&&data.origin_role!=="Retailer"?data.origin_role.toLowerCase():"orders")+"/"+result.order;
-    notify("Saved to workspace.");
+    notify(data.action==="agent_preferences"?"Agent preferences saved.":"Saved to workspace.");
   }catch(err){$("#form-error").textContent=err.message;await refresh();}
   finally{busy=false;$("#save").disabled=false;}
 });
@@ -867,7 +1131,27 @@ view.addEventListener("click", e=>{
     togglePlanDetails(button,button.getAttribute("aria-expanded")!=="true");
   }
 });
+view.addEventListener("click",e=>{
+ const btn=e.target.closest('[data-objective-tab],[data-objective-reset]');if(!btn)return;
+ const panel=btn.closest('[data-objective-state]'),state=objectiveStates.get(panel.dataset.objectiveState);if(!state)return;
+ if(btn.hasAttribute('data-objective-reset')){
+  state.values=Object.fromEntries(state.scenario.fields.map(f=>[f[0],f[2]]));
+  panel.querySelector('[data-objective-pane="preview"]').innerHTML=objectiveLab(state.key,state);return;
+ }
+ if(panel.querySelector('[data-objective-role]')&&panel.dataset.objectiveOrder)objectiveSelection[state.key]=panel.dataset.objectiveOrder;
+ state.tab=state.tab===btn.dataset.objectiveTab?'':btn.dataset.objectiveTab;
+ panel.querySelectorAll('[data-objective-tab]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.objectiveTab===state.tab)));
+ panel.querySelectorAll('[data-objective-pane]').forEach(p=>p.hidden=p.dataset.objectivePane!==state.tab);
+});
 view.addEventListener("input",e=>{
+  if(e.target.hasAttribute('data-objective-input')){
+   const panel=e.target.closest('[data-objective-state]'),state=objectiveStates.get(panel.dataset.objectiveState);
+   const controls=[...panel.querySelectorAll('[data-objective-input]')];
+   if(controls.some(i=>i.value===''||!i.checkValidity())){panel.querySelector('[data-objective-result]').innerHTML='<p class="objective-note">Enter valid values within the allowed ranges.</p>';return;}
+   state.values=Object.fromEntries(controls.map(i=>[i.dataset.objectiveInput,Number(i.value)]));
+   panel.querySelector('[data-objective-result]').innerHTML=objectivePreviewResult(state.key,state.scenario,state.values);return;
+  }
+
   if(e.target.id==="route-question"){
     const id=e.target.form.dataset.order;
     const state=routeQuestions.get(id)||{};
@@ -882,7 +1166,23 @@ view.addEventListener("submit",async e=>{
 });
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 window.addEventListener("focus",()=>{if(!modal.open&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))refresh();});
-let refreshVersion=0, feedCursor=null;
+let refreshVersion=0, feedCursor=null, simulationCommandPending=false;
+const simulationMonitor=SimulationMonitor.create($("#simulation-monitor"),{onToggle:async running=>{
+  try{await setSimulationRunning(running,false);}catch(error){notify(error.message);}
+}});
+async function setSimulationRunning(running,newSession){
+  if(simulationCommandPending)return;
+  simulationCommandPending=true;
+  if(newSession)simulationMonitor.begin(Math.max(feedCursor||0,db.events[0]?.seq||0));
+  simulationMonitor.update({pending:true,error:''});
+  try{
+    await request('/api/commands',{action:running?'market_start':'market_stop',request_id:crypto.randomUUID()});
+    simulationMonitor.update({running,online:true});
+    await refresh();
+    await pollFeed();
+  }catch(error){simulationMonitor.update({error:error.message});throw error;}
+  finally{simulationCommandPending=false;simulationMonitor.update({pending:false});}
+}
 view.innerHTML='<p class="loading">Connecting to workspace…</p>';refresh();
 
 </script></body></html>

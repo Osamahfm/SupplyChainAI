@@ -47,19 +47,22 @@ const SupplyForecast = (() => {
   }
 
   function evaluate(history) {
+    if (history.length < 21) return [];
+    const start = Math.max(14, history.length - 28);
     const models = [
       ["Last week", previous => previous.at(-7)],
       ["7-day mean", previous => previous.slice(-7).reduce((sum, value) => sum + value, 0) / 7],
       ["Ordinary least squares", previous => fit(previous, 0)(previous.length)],
       ["Ridge regression", previous => fit(previous, alpha)(previous.length)],
     ];
-    const actual = history.slice(56);
+    const actual = history.slice(start);
     const total = actual.reduce((sum, value) => sum + value, 0);
     return models.map(([name, model]) => {
-      const errors = actual.map((value, i) => model(history.slice(0, 56 + i)) - value);
+      const errors = actual.map((value, i) => model(history.slice(0, start + i)) - value);
       const absolute = errors.reduce((sum, error) => sum + Math.abs(error), 0);
       return {
         name,
+        samples: errors.length,
         mae: absolute / errors.length,
         rmse: Math.sqrt(errors.reduce((sum, error) => sum + error ** 2, 0) / errors.length),
         wape: total ? 100 * absolute / total : null,
@@ -108,18 +111,19 @@ const SupplyForecast = (() => {
     let balance=opening;
     const days=Array.from({length:Math.max(7,lead+7)},(_,index)=>{
       const day=shift(today,index);
-      const demand=predict(history.length+index)*multiplier;
+      const base=predict(history.length+index);
+      const demand=base*multiplier;
       const inbound=receipts.filter(receipt=>receipt.day===day).reduce((sum,receipt)=>sum+receipt.quantity,0);
       balance+=inbound-demand;
-      return {day,demand,inbound,balance};
+      return {day,demand,base,inbound,balance};
     });
     const shortage=days.find(row=>row.balance < -1e-9);
-    return {sample:history.length,days,due:shortage?.day,
+    return {sample:history.length,history:history.map((actual,index)=>({day:shift(today,index-history.length),actual,fitted:predict(index)})),metrics:evaluate(history),days,due:shortage?.day,
       release:shortage?shift(shortage.day,-lead):null,
       quantity:Math.max(0,Math.ceil(-Math.min(...days.map(row=>row.balance))-1e-9))};
   }
 
-  return {cutoff, alpha, demand, supply, evaluate, plan, operations};
+  return {cutoff, alpha, demand, supply, evaluate, plan, operations, fit};
 })();
 
 if (typeof module !== "undefined") module.exports = SupplyForecast;

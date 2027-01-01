@@ -68,7 +68,7 @@ class SupervisedWorkflowTest(unittest.TestCase):
         self.assertGreater(recovered["current_due"],original)
         self.assertEqual(recovered["recoveryRounds"][0]["committedAt"]-recovered["recoveryRounds"][0]["withdrawnAt"],6000)
         self.assertEqual(sum(row["qty"] for row in snapshot(self.db)["purchases"]),8)
-        self.assertEqual(len(snapshot(self.db)["bid_history"][oid]),9)
+        self.assertEqual(len(snapshot(self.db)["bid_history"][oid]),6)
         self.assertFalse(agents.tick(self.db,start+20))
         for stage in ("Awaiting materials","In production","Awaiting warehouse receipt"):
             self.send("confirm_handoff",order=oid,expected=stage)
@@ -76,9 +76,9 @@ class SupervisedWorkflowTest(unittest.TestCase):
         with self.assertRaises(Conflict):
             self.send("confirm_handoff",order=oid,expected="Awaiting warehouse receipt")
         with self.assertRaises(ValueError):
-            self.send("confirm_handoff",order=oid,expected="Ready to dispatch",carrier="Actual carrier")
+            self.send("confirm_handoff",order=oid,expected="Ready to dispatch")
         self.assertEqual(self.order(oid)["reserved"],12)
-        self.send("confirm_handoff",order=oid,expected="Ready to dispatch",carrier="Actual carrier",tracking="SHIP-42")
+        self.send("confirm_handoff",order=oid,expected="Ready to dispatch",tracking="SHIP-42")
         self.send("confirm_handoff",order=oid,expected="In transit")
         initialize(self.db)
         delivered=self.order(oid)
@@ -163,7 +163,7 @@ class SupervisedWorkflowTest(unittest.TestCase):
         with self.assertRaises(Conflict):
             self.send("replenish",**buyer)
         agents.tick(self.db,time.time()+3)
-        self.send("confirm_handoff",order=first,expected="Ready to dispatch",carrier="Carrier",tracking="TRACK")
+        self.send("confirm_handoff",order=first,expected="Ready to dispatch",tracking="TRACK")
         self.send("confirm_handoff",order=first,expected="In transit")
         self.assertIsNone(history(self.db,"KIT","Buyer One")["blocked_by"])
         self.assertNotEqual(self.send("replenish",**buyer)["order"],first)
@@ -191,7 +191,7 @@ class SupervisedWorkflowTest(unittest.TestCase):
         for _ in range(4):
             agents.tick(self.db,time.time()+3)
         for oid in (on_time,late):
-            self.send("confirm_handoff",order=oid,expected="Ready to dispatch",carrier="Carrier",tracking="TRACK")
+            self.send("confirm_handoff",order=oid,expected="Ready to dispatch",tracking="TRACK")
             self.send("confirm_handoff",order=oid,expected="In transit")
         result=snapshot(self.db)
         self.assertEqual(self.order(on_time)["buyer_due_at"],future+"T23:59:59.999+00:00")

@@ -8,8 +8,8 @@ const path = require("node:path");
 const {spawnSync} = require("node:child_process");
 
 test("the frozen baseline includes settings, graphs, and the full matched trial export", () => {
-  const report=fs.readFileSync(path.join(__dirname,"web","reports","withdrawal-baseline-2026-12-29.html"),"utf8");
-  assert.match(report,/2026-12-29/);
+  const report=fs.readFileSync(path.join(__dirname,"web","reports","withdrawal-baseline-2027-01-01.html"),"utf8");
+  assert.match(report,/2027-01-01/);
   assert.match(report,/Development seed 211/);
   assert.match(report,/Holdout seed 487/);
   assert.match(report,/40% \/ 35% \/ 25%/);

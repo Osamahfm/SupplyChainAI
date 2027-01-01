@@ -36,7 +36,7 @@ set "selector=%~2"
 exit /b 0
 
 :launch
-"%runtime%" %selector% -B server.py --open
+"%runtime%" %selector% -B server.py --port 8768 --open
 if not errorlevel 1 exit /b 0
 echo The server stopped with an error. See the message above.
 pause

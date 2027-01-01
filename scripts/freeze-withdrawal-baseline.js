@@ -48,7 +48,7 @@ function render(captured, run) {
     ["Median recovery (min; recovered cases)",...results.map(x=>format(x.recoveryMedian)+"; n="+x.recovered)],
     ["Median lead (hours; fulfilled orders)",...results.map(x=>format(x.leadMedian)+"; n="+x.filled)],
     ["Procurement cost per received unit",...formatted("costPerUnit",money)],
-    ["Procurement + shipping per fulfilled order",...formatted("spendPerFilled",money)],
+    ["Total route spend per fulfilled order",...formatted("spendPerFilled",money)],
     ["Mean stockout hours per case",...formatted("stockout")],
     ["Mean shelf inventory (units)",...formatted("averageInventory")],
   ]);
@@ -66,7 +66,7 @@ function render(captured, run) {
     barChart("Recovery time","Median modeled minutes among successful replacements",values("recoveryMedian"),format,benchmark.cutoff),
     barChart("Stockout exposure","Mean shelf stockout hours per case",values("stockout"),format,benchmark.horizon),
     barChart("Average inventory","Mean shelf units per case",values("averageInventory")),
-    barChart("Cost per fulfilled order","Procurement and shipping, USD",values("spendPerFilled"),money),
+    barChart("Cost per fulfilled order","Procurement, production and handling, USD",values("spendPerFilled"),money),
   ].join("");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

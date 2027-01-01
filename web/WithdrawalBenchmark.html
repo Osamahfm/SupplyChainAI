@@ -41,13 +41,13 @@ details{margin-top:18px}summary{cursor:pointer;color:#7af6bd}
 </head>
 <body>
 <header><strong>SupplyChainAI</strong><a href="index.html">Back to agent workspaces</a></header>
-<main>
+<main><p class="muted">Current runs use the balanced-v1 stakeholder ranking. Previously frozen reports retain the policy used when they were generated.</p>
   <h1>Supplier withdrawal benchmark</h1>
   <p class="muted">Both policies start with the same accepted incumbent bid, inventory, order and delivery promise. The incumbent withdraws one simulated hour later.</p>
   <div class="toolbar">
     <label>Matched scenarios<select id="scenario"><option value="">All scenarios</option></select></label>
     <button id="export">Export all trials</button>
-    <a href="reports/withdrawal-baseline-2026-12-29.html">Saved baseline report · 2026-12-29</a>
+    <a href="reports/withdrawal-baseline-2027-01-01.html">Saved baseline report · 2026-12-29</a>
     <small id="sample"></small>
   </div>
   <div class="cards" id="headline" aria-live="polite"></div>
@@ -133,10 +133,10 @@ const fields = [
   ["Recovered / timed out",s => s.recovered+" / "+s.timedOut],
   ["Median recovery (minutes)",s => n(s.recoveryMedian)+" (n="+s.recovered+")"],
   ["Median order lead time (hours)",s => n(s.leadMedian)+" (n="+s.filled+")"],
-  ["Procurement / shipping",s => money(s.procurement)+" / "+money(s.shipping)],
+  ["Procurement / production / handling",s => money(s.procurement)+" / "+money(s.production)+" / "+money(s.handling)],
   ["Total route spend",s => money(s.totalCost)],
   ["Procurement per received unit",s => money(s.costPerUnit)],
-  ["Procurement + shipping per fulfilled order",s => money(s.spendPerFilled)],
+  ["Total route spend per fulfilled order",s => money(s.spendPerFilled)],
   ["Mean stockout hours / case",s => n(s.stockout)],
   ["Mean shelf inventory (units)",s => n(s.averageInventory)],
   ["Lost shelf demand (units)",s => n(s.lost)],
@@ -160,7 +160,7 @@ function render() {
   ]);
   el("comparison-charts").innerHTML = bars("Order outcome","Units on time, late and unfilled",outcomes,fixed.requested)+
     bars("Time to recover","Successful awards, median simulated minutes",chartSeries(groups,"recoveryMedian"),B.cutoff)+
-    bars("Cost per fulfilled order","Procurement and shipping, USD",chartSeries(groups,"spendPerFilled",money))+
+    bars("Cost per fulfilled order","Procurement, production and handling, USD",chartSeries(groups,"spendPerFilled",money))+
     bars("Stockout exposure","Mean shelf stockout hours per 240-hour case",chartSeries(groups,"stockout"),B.horizon)+
     bars("Fulfillment lead time","Median hours from original award to delivery",chartSeries(groups,"leadMedian"))+
     bars("Shelf inventory","Mean units per 240-hour case",chartSeries(groups,"averageInventory"));
@@ -199,7 +199,7 @@ function audit() {
       ["Dispatch / delivery",hours(fixed.dispatch)+" / "+hours(fixed.arrival),hours(negotiated.dispatch)+" / "+hours(negotiated.arrival)],
       ["On time / late / unfilled",[fixed.onTime,fixed.late,fixed.unfilled].join(" / "),[negotiated.onTime,negotiated.late,negotiated.unfilled].join(" / ")],
       ["Stockout hours",fixed.stockout,negotiated.stockout],
-      ["Procurement / shipping",money(fixed.procurement)+" / "+money(fixed.shipping),money(negotiated.procurement)+" / "+money(negotiated.shipping)],
+      ["Procurement / production / handling",money(fixed.procurement)+" / "+money(fixed.production)+" / "+money(fixed.handling),money(negotiated.procurement)+" / "+money(negotiated.production)+" / "+money(negotiated.handling)],
     ],false)+'<details><summary>Shared supplier terms</summary><p>'+esc(fixed.supplierTerms)+'</p></details>';
 }
 
@@ -211,13 +211,13 @@ const base = summary("negotiation"), tuned = summary("tuned");
 const tuneGroups = [["negotiation",base],["tuned",tuned]];
 el("tuning-charts").innerHTML = bars("Stockout hours","Mean hours per matched holdout case",chartSeries(tuneGroups,"stockout"),B.horizon)+
   bars("Average shelf inventory","Mean units over the holdout horizon",chartSeries(tuneGroups,"averageInventory"))+
-  bars("Spend per fulfilled order","Procurement and shipping, USD",chartSeries(tuneGroups,"spendPerFilled",money));
+  bars("Spend per fulfilled order","Procurement, production and handling, USD",chartSeries(tuneGroups,"spendPerFilled",money));
 el("tuning").innerHTML = table(["Holdout metric","Baseline","Selected","Change"],[
   ["Fully delivered orders",base.filled,tuned.filled,n(tuned.filled-base.filled)],
   ["Full on-time orders",base.fullOnTime,tuned.fullOnTime,n(tuned.fullOnTime-base.fullOnTime)],
   ["Mean stockout hours / case",n(base.stockout),n(tuned.stockout),n(tuned.stockout-base.stockout)],
   ["Mean shelf inventory (units)",n(base.averageInventory),n(tuned.averageInventory),n(tuned.averageInventory-base.averageInventory)],
-  ["Procurement + shipping / fulfilled order",money(base.spendPerFilled),money(tuned.spendPerFilled),money(tuned.spendPerFilled-base.spendPerFilled)],
+  ["Total route spend / fulfilled order",money(base.spendPerFilled),money(tuned.spendPerFilled),money(tuned.spendPerFilled-base.spendPerFilled)],
   ["Median recovery (minutes)",n(base.recoveryMedian),n(tuned.recoveryMedian),n(tuned.recoveryMedian-base.recoveryMedian)],
 ]);
 

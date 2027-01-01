@@ -18,6 +18,9 @@ test("fixed sourcing and negotiation use identical accepted orders, deadlines an
       assert.equal(order.releasedFree - order.originalFree, order.released);
       assert.equal(order.duplicateCommitments, 0);
       assert.equal(order.negativeInventory, false);
+      assert.equal(order.cost,order.procurement+order.production+order.handling);
+      assert.equal(order.dispatch,order.arrival);
+      assert.equal('shipping' in order,false);
     }
   }
   const fixed = B.summarize(rows("fixed"));
@@ -51,7 +54,7 @@ test("duplicate and stale bids cannot generate duplicate commitments", () => {
 });
 
 test("windows and weights are selected on development cases and frozen for holdout", () => {
-  assert.equal(evaluation.winner.name, "Longer window + speed");
+  assert.equal(evaluation.winner.name, "Longer bid window");
   assert.equal(evaluation.winner.window, 240);
   const trainingIds = new Set(evaluation.tuned.flatMap(entry => entry.rows.map(row => row.id)));
   assert.equal(trainingIds.size, 36);

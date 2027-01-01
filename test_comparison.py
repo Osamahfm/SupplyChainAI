@@ -46,6 +46,7 @@ class ComparisonTests(unittest.TestCase):
     def test_five_point_transfer_can_reverse_the_award(self):
         weights = {"cost":51,"speed":49,"reliability":0}
         first = rank_routes([],10,0,weights)[0]
+        first={k:v for k,v in first.items() if k not in ("score_policy","agent_utilities","stakeholder_values")}
         affordable = dict(first,plan_number=2,cost=100,speed=5,score=51)
         fast = dict(first,plan_number=1,cost=200,speed=1,score=49)
         report = review(weights,[affordable,fast])

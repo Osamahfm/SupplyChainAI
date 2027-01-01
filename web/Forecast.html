@@ -38,37 +38,56 @@ canvas{display:block;width:100%;height:290px}
 [hidden]{display:none!important}
 .equation{overflow-wrap:anywhere;font-family:Consolas,monospace}
 @media(max-width:480px){section,details{padding:13px}canvas{height:250px}}
+
+.forecast-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:8px;margin:10px 0}
+.forecast-summary>div{display:grid;gap:3px;padding:10px 11px;border:1px solid #304541;background:#132426;border-radius:8px;min-width:0}
+.forecast-summary small{font-size:11px}.forecast-summary strong{font:650 21px/1.2 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.forecast-notice{background:#242a27;border-left:3px solid #f2b88c;color:#ead6c3;padding:10px 12px;border-radius:5px;margin:10px 0;font-size:13px;line-height:1.5}
+.forecast-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+.forecast-modes{display:flex;flex-wrap:wrap;gap:4px}
+.forecast-tools button{font:600 12px/1.35 'Segoe UI',sans-serif;color:#c7dcd5;border:1px solid #38534f;padding:8px 11px;border-radius:7px;background:#142629;cursor:pointer}
+.forecast-modes button[aria-pressed=true]{color:#092119;background:#7af6bd;border-color:#7af6bd}
+.forecast-export:hover,.forecast-modes button:hover{border-color:#7af6bd}
+.forecast-explanation{font-size:13px;margin:4px 0 8px}
+#chart{cursor:crosshair;touch-action:pan-y}
+.forecast-inspector{display:grid;grid-template-columns:minmax(125px,.8fr) minmax(0,3fr);align-items:center;gap:12px;border:1px solid #344a46;border-radius:9px;background:#132325;padding:10px;margin:12px 0}
+.forecast-inspector label{display:grid;gap:4px;color:#b9ceca;font-size:12px;font-weight:600}
+.forecast-inspector select{width:100%;font-size:13px;min-width:0;padding:6px 8px}
+.forecast-day-details{display:grid;gap:5px;min-width:0}
+.forecast-day-numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));gap:4px 10px}
+.forecast-day-numbers div{min-width:0}
+.forecast-day-numbers small{display:block;font-size:11px}
+.forecast-day-numbers b{font-size:16px;font-variant-numeric:tabular-nums}
+.forecast-day-details p{font-size:12px;margin:0;color:#b5cbc4}
+.forecast-table-day{font:inherit;font-weight:650;border:0;background:none;color:#b9e9d5;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#projection tr.selected{background:#1b3833}#projection tr.shortage{background:#382a23}#projection tr.shortage.selected{outline:1px solid #e4a779}
+.stock-ok{color:#93e6bc}.stock-watch{color:#f0d49f}.stock-risk{color:#ffc098}
+.forecast-status{font-size:12px;font-weight:650;white-space:nowrap}
+@media(max-width:580px){.forecast-inspector{grid-template-columns:1fr} .forecast-summary strong{font-size:18px}}
 </style>
 </head>
 <body>
 <header><strong>SupplyChainAI</strong><a id="back" href="index.html">Back to agent workspaces</a></header>
 <main>
   <h1>Supply and demand forecast</h1>
-  <p class="muted">Rice replenishment simulation. Planning starts at the end of day 84.</p>
-  <section aria-labelledby="plan-heading">
-    <h2 id="plan-heading">Replenishment plan</h2>
-    <div class="controls">
-      <label>Starting stock (packs)<input type="number" id="stock" min="0" max="1000" value="30" required></label>
-      <label>Order lead time (days)<input type="number" id="lead" min="1" max="14" value="3" required></label>
-      <label>Demand scenario<select id="scenario"><option value="normal">Normal demand</option><option value="surge">Demand up 60% on days 88–90</option></select></label>
-    </div>
-    <div class="metrics" id="plan" aria-live="polite"></div>
-    <p class="muted" id="comparison"></p>
-    <div class="actions"><a class="action" id="negotiate" href="RecoveryLab.html">Test this order in the allocation lab</a></div>
-    <p class="muted" id="release-note"></p>
-  </section>
-
+  <p class="muted">Synthetic 84-day benchmark. Forecast projections use 30 packs of opening stock, a 3-day lead time, and normal demand.</p>
   <section aria-labelledby="chart-heading">
     <h2 id="chart-heading">Daily demand and baseline inbound supply</h2>
-    <p class="muted">Packs per day. The shaded area contains Ridge forecasts. A daily demand excess draws down stock.</p>
-    <canvas id="chart" role="img" aria-label="Historical and forecast daily demand and baseline inbound supply. Forecast values appear in the table below."></canvas>
-    <div class="legend">
-      <span style="--series:#7af6bd">Demand</span>
-      <span style="--series:#80c6ff">Baseline inbound supply</span>
-      <span class="dashed" id="baseline-key" style="--series:#d0b98e" hidden>Demand before the surge adjustment</span>
+    <div class="forecast-summary" id="forecast-summary" aria-label="Seven-day forecast totals"></div>
+    <div class="forecast-notice" id="forecast-notice"></div>
+    <div class="forecast-tools">
+      <div class="forecast-modes" role="group" aria-label="Chart view"><button type="button" data-mode="flow" aria-pressed="true">Demand &amp; supply</button><button type="button" data-mode="gap" aria-pressed="false">Daily gap</button><button type="button" data-mode="stock" aria-pressed="false">Projected stock</button></div>
+      <button type="button" id="export-forecast" class="forecast-export">Export CSV</button>
     </div>
-    <div class="scroll"><table><thead><tr><th scope="col">Day</th><th scope="col">Demand</th><th scope="col">Inbound</th><th scope="col">Demand − inbound</th><th scope="col">Projected balance</th></tr></thead><tbody id="projection"></tbody></table></div>
-    <small>A negative balance measures cumulative shortage before any additional order arrives. Supply is a synthetic estimate of inbound finished packs.</small>
+    <p class="muted forecast-explanation" id="chart-explanation"></p>
+    <canvas id="chart" role="img" aria-label="Historical and forecast daily demand and baseline inbound supply. Select a day using the selector below."></canvas>
+    <div class="legend" id="chart-legend"></div>
+    <div class="forecast-inspector">
+      <label for="forecast-day">Inspect forecast day<select id="forecast-day"></select></label>
+      <div id="day-details" class="forecast-day-details" aria-live="polite"></div>
+    </div>
+    <div class="scroll"><table><thead><tr><th scope="col">Day</th><th scope="col">Demand</th><th scope="col">Inbound</th><th scope="col">Daily gap</th><th scope="col">Projected balance</th><th scope="col">Status</th></tr></thead><tbody id="projection"></tbody></table></div>
+    <small>Negative projected balance is simulated unmet need before additional stock arrives. All observations and forecasts are synthetic; no order is placed.</small>
   </section>
 
   <section aria-labelledby="role-heading">
@@ -80,6 +99,8 @@ canvas{display:block;width:100%;height:290px}
       <option value="warehouse">Warehouse</option>
     </select>
     <p id="role" style="margin:12px 0 0"></p>
+    <p id="role-formula" class="equation"></p><h3 id="role-chart-title"></h3><canvas id="role-chart" role="img" aria-label="Role-specific forecast requirement"></canvas><div id="role-legend" class="legend"></div>
+    <p class="muted">These are derived requirements from two Ridge forecasts, not five separately trained models. No additional finished stock outside baseline receipts is assumed.</p>
   </section>
 
   <section aria-labelledby="benchmark-heading">
@@ -95,10 +116,11 @@ canvas{display:block;width:100%;height:290px}
     <p class="equation">ŷ = β₀ + β₁ × (day − 1) / 84 + Σ γᵢ × weekdayᵢ</p>
     <p class="equation">Minimize Σ(y − ŷ)² + 0.25 × (β₁² + Σ γᵢ²)</p>
     <p class="equation">Balance[d] = Balance[d − 1] + inbound[d] − demand[d]</p>
-    <p>The release deadline equals the first shortage day minus the modeled total lead time. The lot covers the largest projected shortage across seven days if the full lot arrives by the first shortage. The allocation lab tests whether available bids can meet that deadline.</p>
+    <p>The release deadline equals the first shortage day minus the modeled total lead time. The lot covers the largest projected shortage across seven days if the full lot arrives by the first shortage. </p>
   </details>
 </main>
 <script src="forecasting.js"></script>
+<script src="insights.js"></script>
 <script>
 "use strict";
 const el = id => document.getElementById(id);
@@ -110,10 +132,6 @@ if ([...perspective.options].some(option => option.value === params.get("role"))
 }
 el("back").href = "index.html#" + (params.get("from") === "system" ? "architecture" : perspective.value);
 
-function dayLabel(day) {
-  return day === null ? "—" : "Day " + day;
-}
-
 const decimal = value => value.toFixed(1);
 el("metrics").insertAdjacentHTML("beforeend", [["Demand", demand], ["Inbound supply", supply]].map(([series, values]) =>
   "<tbody>" + evaluate(values).map(({name, mae, rmse, wape, bias}, i) =>
@@ -122,85 +140,86 @@ el("metrics").insertAdjacentHTML("beforeend", [["Demand", demand], ["Inbound sup
     <td>${wape.toFixed(2)}%</td><td>${bias.toFixed(2)}</td></tr>`).join("") + "</tbody>"
 ).join(""));
 
-function draw(rows, surge) {
-  const canvas = el("chart"), context = canvas.getContext("2d");
-  const width = canvas.clientWidth, height = canvas.clientHeight;
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
-  context.scale(ratio, ratio);
-  const historical = 14;
-  const values = [demand.slice(-historical), supply.slice(-historical)];
-  const max = Math.ceil(Math.max(...values.flat(), ...rows.flatMap(row => [row.requested, row.inbound])) / 20) * 20 + 10;
-  const x = i => 34 + i * (width - 50) / (historical + rows.length - 1);
-  const y = value => 13 + (max - value) / max * (height - 44);
-  const boundary = (x(historical - 1) + x(historical)) / 2;
-  context.fillStyle = "#18302d";
-  context.fillRect(boundary, y(max), width - 12 - boundary, y(0) - y(max));
-  context.font = "11px Segoe UI, sans-serif";
-  for (let i = 0; i <= max; i += 20) {
-    context.beginPath();
-    context.strokeStyle = "#354744";
-    context.moveTo(x(0), y(i));
-    context.lineTo(x(historical + rows.length - 1), y(i));
-    context.stroke();
-    context.fillStyle = "#acbdbc";
-    context.fillText(i, 4, y(i) + 4);
+const normalResult=plan(30,3,false), forecastRows=normalResult.days;
+let mode='flow', selectedDay=normalResult.neededBy??forecastRows[0].day, chartGeometry=null;
+const modelErrors={demand:evaluate(demand).find(m=>m.name==='Ridge regression'),supply:evaluate(supply).find(m=>m.name==='Ridge regression')};
+function summary(){
+  const demandTotal=forecastRows.reduce((sum,r)=>sum+r.requested,0),inboundTotal=forecastRows.reduce((sum,r)=>sum+r.inbound,0);
+  const peak=forecastRows.reduce((a,b)=>b.requested-b.inbound>a.requested-a.inbound?b:a);
+  const ending=forecastRows.at(-1).balance;
+  el('forecast-summary').innerHTML=[['Forecast demand',decimal(demandTotal)+' packs'],['Forecast inbound',decimal(inboundTotal)+' packs'],['Net demand gap',decimal(demandTotal-inboundTotal)+' packs'],['Ending stock balance',decimal(ending)+' packs']].map(([label,value],i)=>'<div><small>'+label+'</small><strong class="'+(i===3&&ending<0?'risk':'')+'">'+value+'</strong></div>').join('');
+  el('forecast-notice').textContent=normalResult.neededBy?'Risk: projected stock first turns negative on day '+normalResult.neededBy+'. Largest daily deficit is '+decimal(peak.requested-peak.inbound)+' packs (day '+peak.day+'); with the assumed 3-day lead, day '+normalResult.orderBy+' is the release deadline.':'Projected stock covers the forecast period.';
+}
+function rowInfo(row){
+  const gap=row.requested-row.inbound;
+  return row.balance<0?{label:'Shortage',cls:'stock-risk',text:'Projected inventory is below zero by '+decimal(-row.balance)+' packs. Demand cannot be fully covered without additional inbound stock.'}:gap>0?{label:'Uses stock',cls:'stock-watch',text:'Demand exceeds inbound supply by '+decimal(gap)+' packs, drawing down available stock.'}:{label:'Stock grows',cls:'stock-ok',text:'Inbound supply meets or exceeds demand by '+decimal(-gap)+' packs.'};
+}
+function inspect(day){
+  const row=forecastRows.find(r=>r.day===day);if(!row)return;
+  selectedDay=day;el('forecast-day').value=String(day);
+  const info=rowInfo(row);
+  el('day-details').innerHTML='<div class="forecast-day-numbers">'+[['Demand',decimal(row.requested)],['Inbound',decimal(row.inbound)],['Net gap',decimal(row.requested-row.inbound)],['Projected stock',decimal(row.balance)]].map(([label,v],i)=>'<div><small>'+label+'</small><b class="'+(i===3&&row.balance<0?'risk':'')+'">'+v+'</b></div>').join('')+'</div><p><strong class="'+info.cls+'">'+info.label+': </strong>'+info.text+'</p>';
+  el('projection').querySelectorAll('tr[data-day]').forEach(tr=>tr.classList.toggle('selected',Number(tr.dataset.day)===day));
+  draw(normalResult);
+}
+function draw(result) {
+  const rows=result.days,canvas=el('chart'),ctx=canvas.getContext('2d'),width=canvas.clientWidth,height=canvas.clientHeight;
+  if(width<40||height<40)return;
+  const ratio=window.devicePixelRatio||1;
+  canvas.width=width*ratio;canvas.height=height*ratio;ctx.scale(ratio,ratio);
+  const historical=mode==='flow'?14:0, count=historical+rows.length, left=43,right=width-14,top=24,bottom=height-32;
+  const x=i=>mode==="gap"?left+(i+.5)*(right-left)/count:left+i*(right-left)/Math.max(1,count-1);
+  const values=mode==='flow'?[...demand.slice(-historical),...supply.slice(-historical),...rows.flatMap(r=>[r.requested,r.inbound])]:mode==='gap'?rows.map(r=>r.requested-r.inbound):[30,...rows.map(r=>r.balance)];
+  const min=mode==='flow'?0:Math.floor(Math.min(0,...values)/10)*10,max=Math.ceil(Math.max(1,...values)/(mode==='flow'?20:10))*(mode==='flow'?20:10);
+  const y=v=>bottom-(v-min)/(max-min||1)*(bottom-top);
+  chartGeometry={x0:x(0),x1:x(count-1),history:historical,count};
+  const shade=historical?(x(historical-1)+x(historical))/2:left;
+  ctx.fillStyle='#18302d';ctx.fillRect(shade,top,right-shade,bottom-top);
+  ctx.font='11px Segoe UI, sans-serif';ctx.textAlign='right';
+  const tickStep=mode==='flow'?20:10;
+  for(let v=min;v<=max;v+=tickStep){ctx.strokeStyle=v===0?'#748a83':'#344744';ctx.beginPath();ctx.moveTo(left,y(v));ctx.lineTo(right,y(v));ctx.stroke();ctx.fillStyle='#acbdbc';ctx.fillText(v,left-5,y(v)+4);}
+  ctx.textAlign='center';const ticks=historical?(width<450?[0,7,13,17,20]:[0,3,7,10,13,16,20]):Array.from({length:rows.length},(_,i)=>i);
+  ticks.forEach(i=>ctx.fillText('D'+(historical?cutoff-historical+i+1:rows[i].day),x(i),height-10));
+  function line(points,start,color,weight,dash=[]){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.setLineDash(dash);points.forEach((v,i)=>ctx[i?'lineTo':'moveTo'](x(start+i),y(v)));ctx.stroke();ctx.setLineDash([]);}
+  if(mode==='flow'){
+    line(demand.slice(-historical),0,'#60947a',2);line(supply.slice(-historical),0,'#5986a9',2);
+    const fitDemand=SupplyForecast.fit(demand,SupplyForecast.alpha);
+    line(Array.from({length:historical},(_,i)=>fitDemand(cutoff-historical+i)),0,'#e9be83',1.6,[4,3]);
+    line([demand.at(-1),...rows.map(r=>r.requested)],historical-1,'#7af6bd',2.5);
+    line([supply.at(-1),...rows.map(r=>r.inbound)],historical-1,'#80c6ff',2.5);
+  }else if(mode==='gap'){
+    const w=Math.min(44,(right-left)/rows.length*.65);
+    rows.forEach((r,i)=>{const gap=r.requested-r.inbound;ctx.fillStyle=gap>0?'#e7ab82':'#7af6bd';const cx=x(i);ctx.fillRect(cx-w/2,Math.min(y(0),y(gap)),w,Math.max(1,Math.abs(y(gap)-y(0))));});
+  }else{
+    line(rows.map(r=>r.balance),0,'#9bbdff',2.5);
+    rows.forEach((r,i)=>{ctx.fillStyle=r.balance<0?'#f4aa85':'#9bbdff';ctx.beginPath();ctx.arc(x(i),y(r.balance),4,0,Math.PI*2);ctx.fill();});
   }
-  const ticks = width < 450 ? [0, 7, 13, 17, 20] : [0, 3, 7, 10, 13, 16, 20];
-  context.textAlign = "center";
-  for (const i of ticks) context.fillText("D" + (cutoff - historical + i + 1), x(i), height - 11);
-
-  function line(points, start, color, weight, dash = []) {
-    context.beginPath();
-    context.strokeStyle = color;
-    context.lineWidth = weight;
-    context.setLineDash(dash);
-    points.forEach((value, i) => context[i ? "lineTo" : "moveTo"](x(start + i), y(value)));
-    context.stroke();
+  ctx.setLineDash([4,4]);
+  for(const [day,label,color] of [[result.orderBy,'Release','#7af6bd'],[result.neededBy,'Shortage','#ffc398']]){
+    const i=historical+rows.findIndex(r=>r.day===day);if(day==null||i<historical)continue;
+    ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(x(i),top);ctx.lineTo(x(i),bottom);ctx.stroke();ctx.fillStyle=color;ctx.fillText(label,Math.min(right-25,Math.max(left+25,x(i))),label==='Release'?12:22);
   }
-  line(values[0], 0, "#60947a", 2);
-  line(values[1], 0, "#5986a9", 2);
-  if (surge) line(rows.map(row => row.base), historical, "#d0b98e", 2, [5, 4]);
-  line([demand.at(-1), ...rows.map(row => row.requested)], historical - 1, "#7af6bd", 2.5);
-  line([supply.at(-1), ...rows.map(row => row.inbound)], historical - 1, "#80c6ff", 2.5);
+  ctx.setLineDash([]);const index=rows.findIndex(r=>r.day===selectedDay);
+  if(index>=0){const r=rows[index],px=x(historical+index);ctx.strokeStyle='#e0edeb';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,bottom);ctx.stroke();for(const [value,color] of mode==='flow'?[[r.requested,'#7af6bd'],[r.inbound,'#80c6ff']]:mode==='gap'?[[r.requested-r.inbound,'#e7ab82']]:[[r.balance,'#9bbdff']]){ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,y(value),4.5,0,Math.PI*2);ctx.fill();}}
+}
+function setMode(next){
+  mode=next;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  const details={flow:['Actual days 71-84, forecast days 85-91. Shaded region is the seven-day Ridge forecast; dashed gold is fitted historical demand.',[['Demand','#7af6bd'],['Inbound supply','#80c6ff'],['Fitted demand','#e9be83']]],gap:['Positive bars mean demand exceeds inbound supply; negative bars mean incoming supply exceeds demand.',[['Daily deficit','#e7ab82'],['Daily surplus','#7af6bd']]],stock:['Projected closing stock with 30 opening packs. Crossing zero indicates a cumulative shortage, not simply a daily deficit.',[['Projected stock','#9bbdff'],['Shortage','#f4aa85']]]};
+  el('chart-explanation').textContent=details[mode][0]+' Backtest MAE: demand '+modelErrors.demand.mae.toFixed(2)+' packs; inbound '+modelErrors.supply.mae.toFixed(2)+' packs (not a confidence interval).';
+  el('chart-legend').replaceChildren(...details[mode][1].map(([label,color])=>{const span=document.createElement('span');span.style.setProperty('--series',color);span.textContent=label;return span;}));
+  draw(normalResult);
 }
 
 function render() {
-  if (![el("stock"), el("lead")].every(input => input.validity.valid)) {
-    el("release-note").textContent = "Enter a whole number for each planning input within its allowed range.";
-    el("negotiate").hidden = true;
-    return;
-  }
-  const opening = el("stock").valueAsNumber;
-  const lead = el("lead").valueAsNumber;
-  const surge = el("scenario").value === "surge";
-  const result = plan(opening, lead, surge);
-  const baseline = plan(opening, lead, false);
-  const spike = plan(opening, lead, true);
-  const {days, neededBy, orderBy, quantity} = result;
-  const totalDemand = days.reduce((total, row) => total + row.requested, 0);
-  const totalSupply = days.reduce((total, row) => total + row.inbound, 0);
-  el("plan").innerHTML = [["First shortage", dayLabel(neededBy)], ["Order by", dayLabel(orderBy)],
-    ["Additional order", quantity + " packs"]].map(([label, value]) =>
-    `<div><small>${label}</small><strong>${value}</strong></div>`).join("");
-  el("comparison").textContent = "Normal demand: " + baseline.quantity + " additional packs, order by " +
-    dayLabel(baseline.orderBy) + ". Demand surge: " + spike.quantity + " additional packs, order by " +
-    dayLabel(spike.orderBy) + ".";
-  el("release-note").textContent = orderBy === null ? "Projected supply and existing stock cover the horizon."
-    : orderBy < cutoff ? "The modeled release deadline has passed. Check faster bids and remaining unmet quantity."
-    : orderBy === cutoff ? "Release today to target the first shortage day."
-    : "The allocation lab starts on the recommended release day and gives suppliers " + lead + " days to deliver.";
-  const negotiate = el("negotiate");
-  negotiate.hidden = !quantity;
-  if (quantity) {
-    const due = neededBy - Math.max(cutoff, orderBy);
-    negotiate.href = "RecoveryLab.html?" + new URLSearchParams({quantity, due}) + "#planned-order";
-  }
-  el("projection").innerHTML = days.map(row =>
-    `<tr><th scope="row" class="nowrap">${row.day} · ${row.weekday}</th><td>${decimal(row.requested)}</td>
-    <td>${decimal(row.inbound)}</td><td>${decimal(row.requested - row.inbound)}</td>
-    <td class="${row.balance < 0 ? "risk" : ""}">${decimal(row.balance)}</td></tr>`).join("");
+  const opening=30,lead=3;
+  const result=normalResult;
+  const {days, neededBy, orderBy, quantity}=result;
+  const totalDemand=days.reduce((total,row)=>total+row.requested,0);
+  const totalSupply=days.reduce((total,row)=>total+row.inbound,0);
+  el("projection").innerHTML = days.map(row => {
+    const info=rowInfo(row);
+    return `<tr data-day="${row.day}" class="${row.balance<0?'shortage ':''}${row.day===selectedDay?'selected':''}"><th scope="row" class="nowrap"><button class="forecast-table-day" type="button" data-inspect="${row.day}">${row.day} · ${row.weekday}</button></th><td>${decimal(row.requested)}</td><td>${decimal(row.inbound)}</td><td class="${row.requested>row.inbound?'stock-watch':'stock-ok'}">${row.requested>row.inbound?'+':''}${decimal(row.requested-row.inbound)}</td><td class="${row.balance<0?'risk':''}">${decimal(row.balance)}</td><td class="forecast-status ${info.cls}">${info.label}</td></tr>`;
+  }).join("");
 
   const guidance = {
     overview: `Expected demand across seven days is ${decimal(totalDemand)} packs. Start with ${opening} packs and plan ${quantity} additional packs against the baseline inbound forecast.`,
@@ -211,10 +230,31 @@ function render() {
     warehouse: `Projected baseline inbound is ${decimal(totalSupply)} packs across seven days. Without another order, the ending balance is ${decimal(days.at(-1).balance)} packs.`,
   };
   el("role").textContent = guidance[perspective.value];
-  el("baseline-key").hidden = !surge;
-  draw(days, surge);
+  const projection=SupplyInsights.roleProjection(result,perspective.value,opening,0,null);
+  el("role-formula").textContent=SupplyInsights.roles[perspective.value].formula;
+  el("role-chart-title").textContent=projection.title;
+  el("role-legend").replaceChildren(...projection.series.map(([,label,color])=>{const span=document.createElement("span");span.style.setProperty("--series",color);span.textContent=label;return span;}));
+  SupplyInsights.draw(el("role-chart"),projection.points,projection.series,{markers:[{day:orderBy,label:"Release",color:"#7af6bd"},{day:neededBy,label:"Shortage",color:"#ffc398"}]});
+  inspect(selectedDay);
 }
-for (const id of ["stock", "lead", "scenario", "perspective"]) el(id).addEventListener("change", render);
+summary();
+el('forecast-day').innerHTML=forecastRows.map(r=>'<option value="'+r.day+'">Day '+r.day+' · '+r.weekday+'</option>').join('');
+el('forecast-day').addEventListener('change',e=>inspect(Number(e.target.value)));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+el('projection').addEventListener('click',e=>{const button=e.target.closest('[data-inspect]');if(button)inspect(Number(button.dataset.inspect));});
+el('chart').addEventListener('click',e=>{
+ if(!chartGeometry)return;
+ const rect=el('chart').getBoundingClientRect(),g=chartGeometry;
+ const index=Math.round((e.clientX-rect.left-g.x0)/(g.x1-g.x0)*(g.count-1))-g.history;
+ if(index>=0&&index<forecastRows.length)inspect(forecastRows[index].day);
+});
+el('export-forecast').addEventListener('click',()=>{
+ const data=[['Day','Weekday','Forecast demand (packs)','Forecast inbound (packs)','Net demand gap (packs)','Projected balance (packs)','Status'],...forecastRows.map(r=>[r.day,r.weekday,decimal(r.requested),decimal(r.inbound),decimal(r.requested-r.inbound),decimal(r.balance),rowInfo(r).label])];
+ const url=URL.createObjectURL(new Blob([data.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='synthetic-demand-supply-forecast.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+setMode('flow');
+perspective.addEventListener("change", render);
 new ResizeObserver(render).observe(el("chart"));
 render();
 </script>

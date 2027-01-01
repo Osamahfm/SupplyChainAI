@@ -141,10 +141,10 @@ const WithdrawalBenchmark = ((routing) => {
       requested, openingShelf: stock, openingWarehouse: warehouse, due, received, onTime,
       late: received - onTime, unfilled: requested - received, arrival, recovery,
       status: winner ? received ? "Delivered" : "Committed" : "Timed out",
-      procurement: winner?.fees[0] ?? 0, shipping: winner?.fees[3] ?? 0, cost: winner?.cost ?? 0,
+      procurement: winner?.fees[0] ?? 0, production: winner?.fees[1] ?? 0, handling: winner?.fees[2] ?? 0, cost: winner?.cost ?? 0,
       commitments: winner?.parts.map(part => part.supplier + " × " + part.qty).join(" + ") ?? "",
-      route: winner ? [winner.factory, winner.warehouse, winner.carrier].join(" → ") : "",
-      dispatch: winner ? arrival - winner.bids.find(bid => bid.role === "Carrier").days * 1440 : null,
+      route: winner ? [winner.factory, winner.warehouse].join(" → ") : "",
+      dispatch: winner ? arrival : null,
       reliability: winner?.reliability ?? null,
       originalFree, releasedFree, released: initialCommitted, committed, releasedWarehouse: winner ? 0 : warehouse,
       duplicateCommitments: Math.max(0, awardCount - 1),
@@ -161,7 +161,7 @@ const WithdrawalBenchmark = ((routing) => {
   function summarize(rows) {
     const count = rows.length, requested = total(rows, "requested"), filled = rows.filter(row => row.received === row.requested);
     const recoveries = rows.filter(row => row.recovery != null);
-    const procurement = total(rows, "procurement"), shipping = total(rows, "shipping");
+    const procurement = total(rows, "procurement"), production = total(rows, "production"), handling = total(rows, "handling");
     const received = total(rows, "received");
     return {
       count, requested, received, onTime: total(rows, "onTime"), late: total(rows, "late"), unfilled: total(rows, "unfilled"),
@@ -170,8 +170,8 @@ const WithdrawalBenchmark = ((routing) => {
       recovered: recoveries.length, timedOut: rows.filter(row => row.status === "Timed out").length,
       recoveryMedian: median(recoveries.map(row => row.recovery)),
       leadMedian: median(filled.map(row => row.arrival / 60)),
-      procurement, shipping, totalCost: total(rows, "cost"), costPerUnit: received ? procurement / received : null,
-      spendPerFilled: filled.length ? (procurement + shipping) / filled.length : null,
+      procurement, production, handling, totalCost: total(rows, "cost"), costPerUnit: received ? procurement / received : null,
+      spendPerFilled: filled.length ? total(rows,"cost") / filled.length : null,
       stockout: total(rows, "stockout") / count, averageInventory: total(rows, "averageInventory") / count,
       lost: total(rows, "lost"), quotesPerOrder: total(rows, "quotes") / count,
       lateQuotes: total(rows, "lateQuotes"), duplicateQuotes: total(rows, "duplicateQuotes"), staleQuotes: total(rows, "staleQuotes"),

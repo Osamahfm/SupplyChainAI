@@ -69,7 +69,7 @@ function orderDetail(id){
   else if(o.stage!=="Delivered")actions=button("Delegate to agents","delegate")+button(steps[stages.indexOf(o.stage)],"advance")+button("Place on hold","hold","secondary");
   const metric=(label,value)=>'<div><small>'+label+'</small><b>'+esc(value)+'</b></div>';
   return '<a class="crumb-back" href="#orders">← My orders</a>'+heading("Retailer order",o.customer,o.id+" · "+time(o.created),stateTag(o))+
-    decisionPanel(o)+evidencePanel(o)+'<div class="detail-grid stack">'+panel("Fulfillment",'<div class="pad">'+(o.hold?'<p class="notice">On hold · '+esc(o.hold)+'</p>':'')+'<div class="metrics">'+metric("Control",o.agent_phase?"Agent · virtual":"Operator")+metric("SKU",o.sku)+metric("Ordered",o.qty)+metric("Reserved",o.reserved)+metric("Build quantity",o.build)+'</div><p>Current stage · <b>'+esc(o.stage)+'</b></p>'+(o.tracking?'<p>Carrier · '+esc(o.carrier)+'<br>Tracking · '+esc(o.tracking)+'</p>':'')+'<div class="row-actions">'+actions+'</div></div>')+
+    decisionPanel(o)+evidencePanel(o)+'<div class="detail-grid stack">'+panel("Fulfillment",'<div class="pad">'+(o.hold?'<p class="notice">On hold · '+esc(o.hold)+'</p>':'')+'<div class="metrics">'+metric("Control",o.agent_phase?"Agent · virtual":"Operator")+metric("SKU",o.sku)+metric("Ordered",o.qty)+metric("Reserved",o.reserved)+metric("Build quantity",o.build)+'</div><p>Current stage · <b>'+esc(o.stage)+'</b></p>'+(o.tracking?'<p>Dispatch reference · '+esc(o.tracking)+'</p>':'')+'<div class="row-actions">'+actions+'</div></div>')+
     panel("Material allocations",allocations.length?table(["Supplier","Units","Cost"],allocations.map(p=>[esc(p.supplier),num(p.qty),money(p.qty*p.cents)]))+'<div class="pad">Procurement total · <b>'+money(cost)+'</b></div>':empty("No purchased material","Allocations appear when the factory sources a shortfall."))+'</div><div class="stack">'+panel("Order history",events(db.events.filter(e=>e.order_id===id)))+'</div>';
 }
 function inventory(){
@@ -154,7 +154,7 @@ function openForm(action,target){
     save=action==="advance"&&order.stage===stages[0]?"Retry planning":"Confirm";
     html='<p class="muted">'+esc(order.id)+' · '+esc(order.customer)+' · '+num(order.qty)+' units</p>';
     if(action==="hold"||action==="release")html+=field("note",action==="hold"?"Issue or reason":"Resolution","text","","maxlength=300");
-    else if(order.stage===stages[4])html+=field("carrier","Carrier","text","","maxlength=100")+field("tracking","Tracking or dispatch reference","text","","maxlength=100");
+    else if(order.stage===stages[4])html+=field("tracking","Dispatch reference","text","","maxlength=100");
     else html+='<p>'+esc(({"Awaiting stock":"Recheck finished stock and supplier availability.","Awaiting materials":"Confirm that all allocated materials have physically reached the factory.","In production":"Confirm the factory has completed the required units.","Awaiting warehouse receipt":"Confirm the finished units have arrived at the warehouse.","In transit":"Confirm the retailer has received the full order."})[order.stage])+'</p>';
   }
   $("#modal-title").textContent=title;$("#fields").innerHTML=html;$("#save").textContent=save;$("#form-error").textContent="";if(action==="order"){

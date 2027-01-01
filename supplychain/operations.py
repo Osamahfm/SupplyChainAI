@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS offers(
 CREATE TABLE IF NOT EXISTS orders(
  id TEXT PRIMARY KEY, customer TEXT NOT NULL, sku TEXT NOT NULL REFERENCES products,
  qty INTEGER NOT NULL, reserved INTEGER NOT NULL DEFAULT 0, build INTEGER NOT NULL DEFAULT 0,
- stage TEXT NOT NULL, hold TEXT NOT NULL DEFAULT '', carrier TEXT NOT NULL DEFAULT '',
+ stage TEXT NOT NULL, hold TEXT NOT NULL DEFAULT '',
  tracking TEXT NOT NULL DEFAULT '', created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS purchases(
  order_id TEXT NOT NULL REFERENCES orders, offer_id INTEGER NOT NULL REFERENCES offers,
@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS route_jobs(
  order_id TEXT PRIMARY KEY REFERENCES orders, phase TEXT NOT NULL, due REAL NOT NULL,
  managed INTEGER NOT NULL, quotes TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS comparison_reviews(order_id TEXT PRIMARY KEY REFERENCES orders,review TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS agent_policy(role TEXT PRIMARY KEY, value INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS retailer_profiles(customer TEXT PRIMARY KEY COLLATE NOCASE, weights TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS route_decisions(order_id TEXT PRIMARY KEY REFERENCES orders,weights TEXT NOT NULL,ranking TEXT);
 CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, payload TEXT NOT NULL, result TEXT NOT NULL);
@@ -69,6 +70,8 @@ def initialize(path):
         from . import market
         from . import planning
         db.executescript(SCHEMA + market.SCHEMA + planning.SCHEMA)
+        with db:
+            market.migrate(db)
 
 def string(data, key, limit=100):
     value = data.get(key)
@@ -103,9 +106,41 @@ def record_delivery(db, oid):
                   VALUES(?,'Retailer',0,?) ON CONFLICT(order_id)
                   DO UPDATE SET delivered_at=excluded.delivered_at""", (oid,now()))
 
+AGENT_ROLES = frozenset({"Retailer", "Coordinator", "Supplier", "Factory", "Warehouse"})
+PEER_ROLES = AGENT_ROLES - {"Coordinator"}
+
+
 def event(db, order, sender, recipient, message):
-    db.execute("INSERT INTO events(at,order_id,sender,recipient,message) VALUES(?,?,?,?,?)",
-               (now(), order, sender, recipient, message))
+    """Record communication through the central broker, not peer-to-peer.
+
+    External customer/operator inputs are not agent messages. Relaying an
+    internal notice records two communication hops, not two business actions.
+    """
+    if sender in PEER_ROLES and recipient in PEER_ROLES:
+        hops = ((sender, "Coordinator", f"{message} [For relay to {recipient}]"),
+                ("Coordinator", recipient, f"{message} [Relayed from {sender}]"))
+    else:
+        hops = ((sender, recipient, message),)
+    return [db.execute("INSERT INTO events(at,order_id,sender,recipient,message) VALUES(?,?,?,?,?)",
+                       (now(), order, source, target, text)).lastrowid
+            for source, target, text in hops]
+
+# Preserve earlier ledger records unchanged, but do not surface the retired
+# service's messages or comparisons in the current five-agent interface.
+_PEER_SQL = "('Retailer','Supplier','Factory','Warehouse')"
+CURRENT_EVENT = ("sender <> 'Carrier' AND recipient <> 'Carrier' AND lower(message) NOT LIKE '%carrier%' "
+                 "AND lower(message) NOT LIKE '%transport%' "
+                 f"AND NOT (sender IN {_PEER_SQL} AND recipient IN {_PEER_SQL})")
+
+def retired_plan(plan):
+    return "carrier" in plan or len(plan.get("fees", [])) > 3
+
+def historical_plan_view(plan):
+    if not plan or not retired_plan(plan):
+        return plan
+    return {**{key: value for key, value in plan.items() if key != "carrier"},
+            "bids": [bid for bid in plan.get("bids", []) if bid.get("role") != "Carrier"],
+            "fees": plan.get("fees", [])[:3], "historical_configuration": True}
 
 def product(db, sku):
     row = db.execute("SELECT * FROM products WHERE sku=?", (sku,)).fetchone()
@@ -164,10 +199,13 @@ def plan(db, oid):
             stage = "Awaiting materials"
     db.execute("UPDATE orders SET stage=? WHERE id=?", (stage, oid))
     if stage == "Ready to dispatch":
-        event(db, oid, "Warehouse", "Coordinator", "All units allocated. Ready for carrier pickup.")
+        event(db, oid, "Warehouse", "Coordinator", "All units allocated. Ready for direct retailer handoff.")
 
 def apply(db, data):
     action = string(data, "action")
+    if action == "agent_preferences":
+        from .routing import update_agent_preferences
+        return update_agent_preferences(db,data)
     if action in ("market_start","market_stop"):
         from . import market
         return market.configure(db, action=="market_start")
@@ -220,6 +258,8 @@ def apply(db, data):
         event(db, oid, "Coordinator", "Warehouse", f"Retailer requested {qty} units of {sku} for {data['customer'].strip()}.")
         plan(db, oid)
         return {"order": oid}
+    if action not in ("hold", "release", "advance"):
+        raise ValueError("Unknown workspace command. Refresh the app and restart Launch.cmd if necessary.")
     oid = string(data, "order")
     order = get_order(db, oid)
     stage = order["stage"]
@@ -243,15 +283,15 @@ def apply(db, data):
                 STAGES[1]: ("Factory","Coordinator","Operator confirmed all allocated material was received."),
                 STAGES[2]: ("Factory","Warehouse","Operator confirmed production complete."),
                 STAGES[3]: ("Warehouse","Coordinator","Finished goods received and reserved for dispatch."),
-                STAGES[4]: ("Warehouse","Coordinator","Carrier pickup confirmed."),
-                STAGES[5]: ("Warehouse","Coordinator","Retailer delivery confirmed.")
+                STAGES[4]: ("Warehouse","Retailer","Direct dispatch confirmed."),
+                STAGES[5]: ("Retailer","Coordinator","Retailer delivery confirmed.")
             }[stage]
             if stage == STAGES[3]:
                 db.execute("UPDATE orders SET reserved=reserved+build WHERE id=?", (oid,))
             if stage == STAGES[4]:
-                carrier, ref = string(data,"carrier"), string(data,"tracking")
-                db.execute("UPDATE orders SET carrier=?, tracking=?, reserved=0 WHERE id=?", (carrier, ref, oid))
-                msg += f" {carrier} / {ref}."
+                ref = string(data,"tracking")
+                db.execute("UPDATE orders SET tracking=?, reserved=0 WHERE id=?", (ref, oid))
+                msg += f" Reference: {ref}."
             if stage == STAGES[5]:
                 record_delivery(db,oid)
             db.execute("UPDATE orders SET stage=? WHERE id=?", (STAGES[STAGES.index(stage)+1], oid))
@@ -286,27 +326,35 @@ def snapshot(path):
                            LEFT JOIN order_intake intake ON intake.order_id=o.id
                            ORDER BY o.rowid DESC""",
                "purchases":"SELECT purchases.*,offer_id AS id FROM purchases ORDER BY rowid",
-               "events":"SELECT * FROM events ORDER BY seq DESC"}
+               "events":"SELECT * FROM events WHERE " + CURRENT_EVENT + " ORDER BY seq DESC"}
     with closing(connect(path)) as db, db:
         db.execute("BEGIN")
         result = {name:[dict(r) for r in db.execute(sql)] for name, sql in queries.items()}
+        for order in result["orders"]:
+            order.pop("carrier", None)  # compatibility with existing SQLite files
         from . import market
         result["market"] = market.state(db)
         result["profiles"] = {r["customer"]:json.loads(r["weights"]) for r in db.execute("SELECT * FROM retailer_profiles")}
         result["decisions"] = {r["order_id"]:{"weights":json.loads(r["weights"]), "ranked":json.loads(r["ranking"] or "[]")}
                                for r in db.execute("SELECT * FROM route_decisions")}
-        from .routing import FACTORIES, WAREHOUSES, CARRIERS
+        for decision in result["decisions"].values():
+            if any(retired_plan(plan) for plan in decision["ranked"]):
+                decision.update(ranked=[], historical_configuration=True)
+        from .routing import FACTORIES, WAREHOUSES, agent_policy
+        result["agent_preferences"] = agent_policy(db)
         result["services"] = {role:[dict(name=name,rate=rate,days=days,batch=batch,reliability=round(rel*100,5))
                                     for name,rate,days,batch,rel in options]
-                              for role,options in (("Factory",FACTORIES),("Warehouse",WAREHOUSES),("Carrier",CARRIERS))}
+                              for role,options in (("Factory",FACTORIES),("Warehouse",WAREHOUSES))}
         result["network_options"] = {
             "Factory":[bid[0] for bid in FACTORIES],"Warehouse":[bid[0] for bid in WAREHOUSES],
-            "Transport":[bid[0] for bid in CARRIERS],
         }
         from .recovery import attach_history
         attach_history(db, result)
-        result["reviews"]={r["order_id"]:json.loads(r["review"]) for r in db.execute("SELECT * FROM comparison_reviews")}
+        result["reviews"]={r["order_id"]:json.loads(r["review"]) for r in db.execute("SELECT * FROM comparison_reviews")
+                           if not result["decisions"].get(r["order_id"],{}).get("historical_configuration")}
         result["delivery_kpis"] = delivery_kpis(result["orders"])
+        from .evaluation import model_info
+        result["model_info"] = model_info()
         return result
 
 
