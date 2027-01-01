@@ -36,9 +36,9 @@ class WorkflowTest(unittest.TestCase):
             self.send("advance", order=oid, expected=stage)
         self.assertEqual(current()["reserved"], 12)
         with self.assertRaises(ValueError):
-            self.send("advance", order=oid, expected="Ready to dispatch", carrier="Carrier")
+            self.send("advance", order=oid, expected="Ready to dispatch")
         self.assertEqual(current()["stage"], "Ready to dispatch")
-        self.send("advance", order=oid, expected="Ready to dispatch", carrier="Carrier", tracking="SHIP-1")
+        self.send("advance", order=oid, expected="Ready to dispatch", tracking="SHIP-1")
         self.send("advance", order=oid, expected="In transit")
         initialize(self.path)
         self.assertEqual((current()["stage"], current()["reserved"], current()["tracking"]), ("Delivered",0,"SHIP-1"))

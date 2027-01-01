@@ -4,3 +4,8 @@ __pycache__/
 .playwright-cli/
 .env
 data/*.sqlite3*
+# Local runtime files
+*.log
+data/*.db
+data/*.db-*
+.env.*

@@ -4,6 +4,11 @@ import json
 import os
 import re
 import sqlite3
+import socket
+import csv
+import signal
+import subprocess
+import time
 import threading
 import webbrowser
 from hashlib import sha256
@@ -17,12 +22,20 @@ from supplychain.operations import connect
 
 from supplychain.comparison import answer_order
 from supplychain.knowledge import answer_question
-from supplychain.operations import Conflict, command, initialize, snapshot
+from supplychain.operations import Conflict, command, initialize, snapshot, CURRENT_EVENT
 
 ROOT = Path(__file__).resolve().parent
+# Loaded once, not computed on API calls: detects a process serving old Python code.
+BACKEND_REVISION = sha256(b"".join(
+    p.read_bytes() for p in [Path(__file__), *sorted((ROOT/"supplychain").glob("*.py"))]
+)).hexdigest()
 ASSETS = {"/lab": ("RecoveryLab.html","text/html"), "/RecoveryLab.html": ("RecoveryLab.html", "text/html"),
           "/Forecast.html": ("Forecast.html", "text/html"), "/forecasting.js": ("forecasting.js", "text/javascript"),
           "/Planning.html": ("Planning.html", "text/html"),
+          "/insights.js": ("insights.js", "text/javascript"),
+          "/simulation-monitor.js": ("simulation-monitor.js", "text/javascript"),
+          "/simulation-monitor.css": ("simulation-monitor.css", "text/css"),
+          "/Evaluation.html": ("Evaluation.html", "text/html"),
           "/WithdrawalBenchmark.html": ("WithdrawalBenchmark.html", "text/html"),
           "/withdrawal-benchmark.js": ("withdrawal-benchmark.js", "text/javascript"),
           "/route-ranking.js": ("route-ranking.js", "text/javascript"),
@@ -64,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 return self.json(400, {"error":"Invalid feed cursor."})
             with closing(connect(self.server.database)) as db:
-                rows = db.execute("SELECT * FROM events WHERE seq>? ORDER BY seq LIMIT 100",(after,)).fetchall()
+                rows = db.execute("SELECT * FROM events WHERE seq>? AND " + CURRENT_EVENT + " ORDER BY seq LIMIT 100",(after,)).fetchall()
             return self.json(200, {"events":[dict(row) for row in rows]})
         if path == "/api/state":
             return self.json(200, snapshot(self.server.database))
@@ -77,7 +90,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(400,{"error":str(exc)})
         if path == "/api/health":
             return self.json(200, {"service":"SupplyChainAI Operations", "status":"ok",
-                                   "workspace":getattr(self.server,"workspace",None)})
+                                   "workspace":getattr(self.server,"workspace",None),
+                                   "revision":BACKEND_REVISION})
+        if path == "/api/model-info":
+            from supplychain.evaluation import model_info
+            return self.json(200, model_info())
+        if path == "/api/evaluation":
+            from supplychain.evaluation import evaluate_knowledge
+            return self.json(200, evaluate_knowledge())
         if re.fullmatch(r"/reports/withdrawal-baseline-\d{4}-\d{2}-\d{2}\.html",path):
             report = ROOT/"web"/path.lstrip("/")
             if report.is_file():
@@ -101,6 +121,11 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Expected a JSON object.")
             if self.path == "/api/commands":
                 return self.json(200, command(self.server.database, data))
+            if self.path == "/api/evaluation":
+                from supplychain.evaluation import evaluate_knowledge, model_info
+                if data.get("use_provider") is not True or not model_info()["configured"]:
+                    raise ValueError("Configure GROQ_API_KEY and explicitly request a provider evaluation.")
+                return self.json(200, evaluate_knowledge(use_provider=True))
             if self.path == "/api/knowledge":
                 question = data.get("question")
                 if not isinstance(question, str) or not 3 <= len(question.strip()) <= 1000:
@@ -119,6 +144,65 @@ class Handler(BaseHTTPRequestHandler):
         except sqlite3.Error:
             self.json(503, {"error":"Database unavailable. Retry this request."})
 
+class LocalHTTPServer(ThreadingHTTPServer):
+    # Windows SO_REUSEADDR allows two listeners on the same port.
+    allow_reuse_address = os.name != "nt"
+    def server_bind(self):
+        if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+def active_health(port):
+    try:
+        with urlopen(f"http://127.0.0.1:{port}/api/health", timeout=2) as response:
+            return json.load(response)
+    except (OSError, ValueError):
+        return {}
+
+
+def windows_listener(port):
+    """Return the unique IPv4 loopback listener's verified Python process ID."""
+    if os.name != "nt":
+        return None
+    try:
+        lines = subprocess.check_output(["netstat.exe", "-ano", "-p", "tcp"], text=True, errors="replace", timeout=5)
+        matches = {int(parts[-1]) for line in lines.splitlines()
+                   if len(parts := line.split()) == 5 and parts[0] == "TCP"
+                   and parts[1] == f"127.0.0.1:{port}" and parts[2] == "0.0.0.0:0"
+                   and parts[-1].isdigit()}
+        if len(matches) != 1:
+            return None
+        pid = matches.pop()
+        rows = csv.reader(subprocess.check_output(
+            ["tasklist.exe", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"],
+            text=True, errors="replace", timeout=5).splitlines())
+        if any(len(row) >= 2 and row[1] == str(pid) and row[0].lower() in
+               ("python.exe", "python3.exe", "pythonw.exe", "py.exe") for row in rows):
+            return pid
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass
+    return None
+
+
+def replace_stale_server(port, workspace, active):
+    """Restart only a confirmed old instance of this exact workspace."""
+    if (active.get("workspace") != workspace or
+            active.get("service") != "SupplyChainAI Operations" or
+            active.get("revision") == BACKEND_REVISION):
+        return False
+    pid = windows_listener(port)
+    if not pid or pid == os.getpid():
+        return False
+    if active_health(port) != active or windows_listener(port) != pid:
+        return False
+    try:
+        print("Updating the existing SupplyChainAI server. Saved data is preserved.", flush=True)
+        os.kill(pid, signal.SIGTERM)
+        return True
+    except OSError:
+        return False
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8766)
@@ -128,19 +212,25 @@ def main():
     workspace = sha256(os.path.normcase(str(args.database.resolve())).encode()).hexdigest()
     args.database.parent.mkdir(parents=True, exist_ok=True)
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+        server = LocalHTTPServer(("127.0.0.1", args.port), Handler)
     except OSError:
+        server = None
         if args.open and args.port:
             url = f"http://127.0.0.1:{args.port}"
-            try:
-                with urlopen(url+"/api/health",timeout=2) as response:
-                    active = json.load(response)
-            except (OSError,ValueError):
-                active = {}
+            active = active_health(args.port)
             if active.get("workspace") == workspace:
-                webbrowser.open(url)
-                return
-        parser.exit(1,f"Port {args.port} is already in use. Close the older server before launching this workspace.\n")
+                if active.get("revision") == BACKEND_REVISION:
+                    webbrowser.open(url)
+                    return
+                if replace_stale_server(args.port, workspace, active):
+                    for _ in range(30):
+                        try:
+                            server = LocalHTTPServer(("127.0.0.1", args.port), Handler)
+                            break
+                        except OSError:
+                            time.sleep(.15)
+        if server is None:
+            parser.exit(1,f"Port {args.port} is already in use. Close the older SupplyChainAI server before launching this workspace.\n")
     with server:
         initialize(args.database)
         serve(server, args, workspace)
