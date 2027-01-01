@@ -13,13 +13,12 @@ function drawNetwork(canvas, message = null, progress = 0) {
     ratio * (width - 600 * scale) / 2, ratio * (height - 270 * scale) / 2);
   const nodes = {
     Retailer: [100, 65, "Cost & stockouts"],
-    Coordinator: [300, 65, "Award contracts"],
+    Coordinator: [300, 135, "Central broker"],
     Supplier: [500, 65, "Sales revenue"],
     Factory: [100, 200, "Production profit"],
-    Warehouse: [300, 200, "Storage cost"],
-    Carrier: [500, 200, "Transport profit"]
+    Warehouse: [500, 200, "Storage cost"],
   };
-  for (const [from, to] of [["Retailer","Coordinator"], ["Coordinator","Supplier"], ["Factory","Coordinator"], ["Coordinator","Warehouse"], ["Coordinator","Carrier"], ["Factory","Warehouse"], ["Warehouse","Carrier"]]) {
+  for (const [from, to] of [["Retailer","Coordinator"], ["Coordinator","Supplier"], ["Factory","Coordinator"], ["Coordinator","Warehouse"]]) {
     const [x,y] = nodes[from], [tx,ty] = nodes[to];
     ctx.beginPath();
     ctx.moveTo(x,y);
@@ -83,10 +82,9 @@ function drawNetwork(canvas, message = null, progress = 0) {
     ctx.fillText(task,x,y+45);
   }
   const end = nodes[message?.recipient];
-  // A customer purchase enters the map at the storefront.
-  const start = message?.sender==="Customer" && message.recipient==="Retailer"
-    ? [nodes.Retailer[0]-85,nodes.Retailer[1]] : nodes[message?.sender];
-  if (!start || !end) return;
+  // The diagram only animates actual broker links; external demand stays in the event feed.
+  const start = nodes[message?.sender];
+  if (!start || !end || ![message.sender,message.recipient].includes("Coordinator")) return;
   ctx.fillStyle = "#a1edff";
   ctx.beginPath();
   ctx.arc(start[0]+(end[0]-start[0])*progress,start[1]+(end[1]-start[1])*progress,4,0,Math.PI*2);

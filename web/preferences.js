@@ -27,16 +27,17 @@ function decisionPanel(order){
   if(!decision)return "";
   const {weights,ranked}=decision;
   const weightText="Cost "+weights.cost+"% · Speed "+weights.speed+"% · Reliability "+weights.reliability+"%";
+  if(decision.historical_configuration)return panel("Route comparison",'<p class="pad muted">Historical order recorded under a previous configuration.</p>');
   if(!ranked.length)return panel("Route comparison",'<div class="pad">'+weightText+'<p class="muted">Waiting for feasible bids to cover the order.</p></div>');
   const winner=ranked[0];
   const supply=p=>p.parts.length?p.parts.map(s=>s.supplier+" × "+num(s.qty)).join(", "):"Warehouse stock";
   const pct=n=>n.toFixed(2)+"%";
-  const description=p=>[supply(p),p.factory,p.warehouse,p.carrier].map(esc).join(" → ");
-  const columns=["Plan","Supplier allocation","Factory","Warehouse","Carrier","Total cost","ETA","Reliability","Score"];
+  const description=p=>[supply(p),p.factory,p.warehouse].map(esc).join(" → ");
+  const columns=["Plan","Supplier allocation","Factory","Warehouse","Total cost","ETA","Reliability","Score"];
   const rows=[...ranked].sort((a,b)=>(a.plan_number??0)-(b.plan_number??0)).map((p,i)=>{
     const rank=p.plan_number??(i+1);
     const toggle='<button type="button" class="plan-toggle" data-rank="'+rank+'" aria-expanded="false" aria-controls="plan-detail-'+rank+'">Plan '+rank+'</button>';
-    const cells=[toggle+(p===winner?' <span class="tag">Selected</span>':''),esc(supply(p)),esc(p.factory),esc(p.warehouse),esc(p.carrier),money(p.cost),p.speed+" d",pct(p.reliability),p.score.toFixed(2)];
+    const cells=[toggle+(p===winner?' <span class="tag">Selected</span>':''),esc(supply(p)),esc(p.factory),esc(p.warehouse),money(p.cost),p.speed+" d",pct(p.reliability),p.score.toFixed(2)];
     return '<tr class="plan-row">'+cells.map(cell=>'<td>'+cell+'</td>').join("")+'</tr><tr id="plan-detail-'+rank+'" hidden><td colspan="'+columns.length+'"></td></tr>';
   }).join("");
   const plansTable='<div class="table-wrap"><table class="table"><thead><tr>'+columns.map(name=>'<th scope="col">'+name+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
@@ -48,7 +49,7 @@ function decisionPanel(order){
   const economics=winner.bids?panel("Participant economics · selected contract",table(["Participant","Revenue / fee","Local cost","Profit"],[["Suppliers",money(winner.fees[0]),"Not modeled","Not modeled"],...winner.bids.filter(b=>b.name!=="From stock").map(b=>[esc(b.name),money(b.price),money(b.cost),money(b.profit)])])):"";
   return economics+panel("Route comparison",'<div class="pad"><div class="micro">'+weightText+'</div><h3>'+description(winner)+'</h3>'+
     '<p>Plan '+(winner.plan_number??1)+' selected from '+ranked.length+' feasible plans with a weighted score of <b>'+winner.score.toFixed(2)+'/100</b>.</p>'+
-    '<p>'+esc(tradeoff)+'</p><p class="muted">Estimated cost · Materials '+money(winner.fees[0])+' + production '+money(winner.fees[1])+' + handling '+money(winner.fees[2])+' + transport '+money(winner.fees[3])+' = '+money(winner.cost)+'</p></div>'+
+    '<p>'+esc(tradeoff)+'</p><p class="muted">Estimated cost · Materials '+money(winner.fees[0])+' + production '+money(winner.fees[1])+' + handling '+money(winner.fees[2])+' = '+money(winner.cost)+'</p></div>'+
     '<details class="rankings"><summary>Compare all '+ranked.length+' plans</summary><p class="pad muted">'+(winner.plan_number?'Plans are listed in evaluation order.':'This older order recorded score rank only.')+'</p>'+
     plansTable+
     '<p class="pad muted">Scores scale cost, delivery time and modeled reliability from worst to best across these plans, then apply the retailer’s weights. Ties favor lower cost, faster delivery, then higher reliability. ETA and reliability use virtual service estimates.</p></details>');
@@ -64,7 +65,7 @@ function togglePlanDetails(button, open) {
   section.hidden=!open;
   if(!open || section.cells[0].hasChildNodes())return;
 
-  const fees=["Materials","Production","Warehouse handling","Transport"];
+  const fees=["Materials","Production","Warehouse handling"];
   const costs=fees.map((label,i)=>'<dt>'+label+'</dt><dd>'+money(plan.fees[i])+'</dd>').join("");
   const lots=plan.parts.map(part=>'<li><b>'+esc(part.supplier)+'</b> · '+num(part.qty)+' units × '+money(part.cents)+' = '+money(part.qty*part.cents)+' · '+num(part.days)+' d lead time</li>').join("");
   const contributions=Object.entries(weights).map(([key,weight])=>{
@@ -77,7 +78,7 @@ function togglePlanDetails(button, open) {
   const winner=ranked[0];
   const margin=winner.score-plan.score;
   const outcome=plan===winner?"Selected route":margin===0?"Same weighted score as the winner. The ranking tie-break determined the order.":margin.toFixed(2)+" score points behind the selected route";
-  const route=[plan.factory,plan.warehouse,plan.carrier].map(esc).join(" → ");
+  const route=[plan.factory,plan.warehouse].map(esc).join(" → ");
   const overview='<section><h3>Plan '+num(button.dataset.rank)+'</h3><p>'+route+'</p><dl><dt>Estimated delivery</dt><dd>'+num(plan.speed)+' days</dd><dt>Modeled reliability</dt><dd>'+plan.reliability.toFixed(2)+'%</dd></dl><p>'+outcome+'</p></section>';
   section.cells[0].innerHTML='<div class="plan-facts">'+overview+'<section><h3>Supplier bids</h3>'+
     (lots?'<ul>'+lots+'</ul>':'<p>Fulfilled from warehouse stock.</p>')+'</section>'+

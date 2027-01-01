@@ -10,18 +10,13 @@ const RouteRanking = (() => {
       {name: "Warehouse A", rate: 35, days: 2, batch: 150, reliability: 96.5},
       {name: "Warehouse B", rate: 85, days: 1, batch: 250, reliability: 99.5},
     ],
-    Carrier: [
-      {name: "Carrier A", rate: 65, days: 4, batch: 200, reliability: 94},
-      {name: "Carrier B", rate: 220, days: 1, batch: 150, reliability: 97},
-      {name: "Carrier C", rate: 175, days: 2, batch: 200, reliability: 99.8},
-    ],
   };
   const sum = (items, value) => items.reduce((total, item) => total + value(item), 0);
 
   function service(role, option, qty) {
     if (!qty) return {role, name: "From stock", qty, price: 0, cost: 0, profit: 0, days: 0, accepted: true, reliability: 100};
     const {name, rate, batch, reliability} = option;
-    const unit = Math.floor(rate * {Factory: 65, Warehouse: 55, Carrier: 70}[role] / 100);
+    const unit = Math.floor(rate * {Factory: 65, Warehouse: 55}[role] / 100);
     const warehouse = role === "Warehouse";
     let best = {role, name, qty, accepted: false};
     let maximum = -Infinity;
@@ -49,16 +44,14 @@ const RouteRanking = (() => {
       days: bid.days, reliability: bid.reliability});
     for (const lead of new Set(offers.map(bid => bid.days))) {
       for (const reliability of new Set(offers.map(bid => bid.reliability))) {
-        let left = need;
-        const parts = [];
-        for (const bid of offers) {
-          if (bid.days > lead || bid.reliability < reliability) continue;
-          const qty = Math.min(left, bid.qty);
-          parts.push(part(bid, qty));
-          left -= qty;
-          if (!left) break;
+        const eligible=offers.filter(bid=>bid.days<=lead&&bid.reliability>=reliability);
+        for(const sequence of [eligible,[...eligible].reverse(),...eligible.map(b=>[b,...eligible.filter(x=>x!==b)])]){
+          let left=need;const parts=[];
+          for(const bid of sequence){
+            const qty=Math.min(left,bid.qty);parts.push(part(bid,qty));left-=qty;if(!left)break;
+          }
+          if(!left)add(parts.sort((a,b)=>a.id-b.id));
         }
-        if (!left) add(parts);
       }
     }
     for (const bid of offers) {
@@ -80,27 +73,36 @@ const RouteRanking = (() => {
         plan.score += weight * (high === low ? 1 : benefit / (high - low));
       }
     }
+    if(plans.length && plans.every(p=>p.stakeholder_values)){
+      const roles=Object.keys(plans[0].stakeholder_values);
+      const ranges=Object.fromEntries(roles.map(k=>[k,[Math.min(...plans.map(p=>p.stakeholder_values[k])),Math.max(...plans.map(p=>p.stakeholder_values[k]))]]));
+      for(const p of plans){
+        const u={retailer:p.score/100};
+        for(const k of roles){const [lo,hi]=ranges[k],v=p.stakeholder_values[k];u[k]=hi===lo?1:(k==='warehouse'?hi-v:v-lo)/(hi-lo);}
+        const vs=Object.values(u);p.agent_utilities=u;p.score_policy='balanced-v1';p.score=70*vs.reduce((a,b)=>a+b,0)/vs.length+30*Math.min(...vs);
+      }
+    }
     for (const plan of plans) plan.score = +plan.score.toFixed(8);
     return plans.sort((a, b) => b.score - a.score || a.cost - b.cost || a.speed - b.speed ||
       b.reliability - a.reliability || a.factory.localeCompare(b.factory) ||
-      a.warehouse.localeCompare(b.warehouse) || a.carrier.localeCompare(b.carrier));
+      a.warehouse.localeCompare(b.warehouse));
   }
 
   function rank(bids, need, weights) {
     const byRole = role => bids.filter(bid => bid.role === role && bid.accepted);
     const factories = need ? byRole("Factory") : [service("Factory", {}, 0)];
-    const warehouses = byRole("Warehouse"), carriers = byRole("Carrier");
+    const warehouses = byRole("Warehouse");
     const plans = [];
     for (const parts of mix(byRole("Supplier"), need)) {
       const material = sum(parts, part => part.cents * part.qty);
       const materialDays = Math.max(0, ...parts.map(part => part.days));
       const materialReliability = Math.min(100, ...parts.map(part => part.reliability));
-      for (const f of factories) for (const w of warehouses) for (const c of carriers) {
-        const fees = [material, f.price, w.price, c.price];
-        const reliability = materialReliability * f.reliability * w.reliability * c.reliability / 1e6;
-        plans.push({parts, plan_number: plans.length + 1, factory: f.name, warehouse: w.name, carrier: c.name,
-          bids: [f, w, c], fees, cost: sum(fees, fee => fee), speed: materialDays + f.days + w.days + c.days,
-          reliability: +reliability.toFixed(5)});
+      for (const f of factories) for (const w of warehouses) {
+        const fees = [material, f.price, w.price];
+        const reliability = materialReliability * f.reliability * w.reliability / 1e4;
+        plans.push({parts, plan_number: plans.length + 1, factory: f.name, warehouse: w.name,
+          bids: [f, w], fees, cost: sum(fees, fee => fee), speed: materialDays + f.days + w.days,
+          reliability: +reliability.toFixed(5),stakeholder_values:{warehouse:w.cost,...(need?{supplier:material,factory:f.profit}:{})}});
       }
     }
     return score(plans, weights);

@@ -1,0 +1,54 @@
+body{--sim-panel-width:clamp(350px,32vw,465px)}
+body.sim-monitor-visible .shell{margin-right:var(--sim-panel-width)}
+body.sim-monitor-visible #toast{right:calc(var(--sim-panel-width) + 15px)}
+#simulation-monitor{position:fixed;inset:0 0 0 auto;width:var(--sim-panel-width);height:100vh;height:100dvh;min-width:0;padding:0;border:0;border-left:1px solid #55756c;background:#101e21;overflow:hidden;color:#eef8f4;z-index:4;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;box-shadow:-8px 0 25px #0003}
+#simulation-monitor[hidden],#simulation-monitor [hidden]{display:none!important}
+.sim-header{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;padding:22px 26px 18px;border-bottom:1px solid #344946;background:#14272a}
+.sim-header h2{font-size:clamp(23px,3vw,32px);line-height:1.15;margin:0 0 7px;letter-spacing:-.035em}.sim-header p{margin:0;color:#b0c5be;font-size:14px}
+.sim-close{font-size:24px!important;line-height:1;padding:6px 13px!important;background:#233538!important;color:#f3faf6!important;flex:none}
+.sim-summary{display:flex;align-items:center;gap:20px;padding:12px 26px;border-bottom:1px solid #344946;flex-wrap:wrap}.sim-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#edc38b}.sim-status:before{content:'';width:10px;height:10px;background:currentColor;border-radius:100%}.sim-status[data-state=running]{color:#80f4bd}.sim-status[data-state=running]:before{box-shadow:0 0 0 4px #80f4bd24}.sim-status[data-state=offline]{color:#ff9f9f}.sim-metric{font-size:13px;color:#b3c7c1}.sim-metric b{color:#fff;font-size:17px;margin-right:5px;font-variant-numeric:tabular-nums}
+.sim-main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);overflow:hidden}.sim-feature,.sim-timeline{min-height:0;min-width:0;display:flex;flex-direction:column;padding:20px 24px;gap:12px}.sim-feature{overflow:auto;border-right:1px solid #344946;background:radial-gradient(ellipse at top left,#193a32,#101e21 65%)}.sim-feature h3,.sim-timeline h3{font-size:17px;margin:0;letter-spacing:-.02em}.sim-feature>p,.sim-timeline>p{font-size:13px;color:#b4c8c1;margin:0}.sim-timeline{padding:18px 20px}.sim-stream-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.sim-stream-header select{font-size:13px;padding:7px 9px}.sim-message-list{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-right:4px;scrollbar-color:#496c63 #101e21;overscroll-behavior:contain}.sim-message{padding:12px 14px;border:1px solid #344f49;border-radius:10px;background:#14272a;flex:none;overflow-wrap:anywhere}.sim-message-featured{padding:19px;border-color:#6bdba5;background:#193c32;box-shadow:0 10px 24px #0002}.sim-message-meta{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:10px}.sim-kind{font-size:11px;line-height:1.4;font-weight:700;border-radius:5px;padding:3px 7px;background:#2a3c40;color:#cedcda}.sim-kind--success{background:#244e3a;color:#a1f9b8}.sim-kind--warning{background:#553526;color:#ffd0a4}.sim-kind--request{background:#234363;color:#b9dcff}.sim-kind--bid{background:#49375b;color:#eed3ff}.sim-time{font-size:11px;color:#b2c4be;font-variant-numeric:tabular-nums}.sim-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sim-role{border:1px solid #536864;background:#283936;color:#e7efec;border-radius:7px;padding:5px 10px;font-size:14px;font-weight:750;line-height:1.35}.sim-role--customer{background:#2a414e;color:#b9e8ff;border-color:#497488}.sim-role--retailer{background:#283f5e;color:#c7ddff;border-color:#567daf}.sim-role--coordinator{background:#1c4b3b;color:#affbd7;border-color:#448d71}.sim-role--supplier{background:#493552;color:#f4d7ff;border-color:#8b6598}.sim-role--factory{background:#53402b;color:#ffdcaa;border-color:#997342}.sim-role--warehouse{background:#22474c;color:#b0f7fc;border-color:#518c91}.sim-arrow{font-size:21px;color:#c5d9ce;font-weight:700}.sim-message-text{font-size:14px;line-height:1.6;color:#eef6f2;margin:10px 0 0;white-space:pre-wrap}.sim-message-featured .sim-role{font-size:17px;padding:7px 11px}.sim-message-featured .sim-message-text{font-size:clamp(17px,1.6vw,21px);line-height:1.6}.sim-message-featured .sim-arrow{font-size:26px}.sim-empty{padding:20px;border:1px dashed #48625a;border-radius:8px;color:#c4d4ce;line-height:1.6;margin:0}.sim-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 26px;background:#14272a;border-top:1px solid #344946;flex-wrap:wrap}.sim-footer p{margin:0;font-size:12px;color:#bfcec8}.sim-footer .error{color:#ffc0a5}.sim-footer button{min-width:160px}
+
+.sim-review{display:flex;flex-direction:column;gap:7px;font-size:13px;color:#b6ccc3}.sim-review>div{display:flex;gap:6px;flex-wrap:wrap}.sim-review button{font-size:12px;padding:8px 10px}.sim-review button:disabled{cursor:default;opacity:.45}
+
+/* Docked panel: reserve dashboard space instead of overlaying or blocking it. */
+.sim-header{padding:17px 16px 13px;gap:9px}.sim-header h2{font-size:23px}.sim-header p{font-size:12px}.sim-close{font-size:20px!important;padding:4px 10px!important}
+.sim-summary{padding:9px 16px;gap:7px 14px}.sim-status{flex-basis:100%}.sim-metric{font-size:12px}.sim-metric b{font-size:15px}
+.sim-main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.sim-feature{border-right:0;border-bottom:1px solid #344946;max-height:40vh;max-height:40dvh;padding:12px 14px;gap:7px}.sim-feature>p{font-size:12px}.sim-feature h3,.sim-timeline h3{font-size:15px}
+.sim-message-featured{padding:13px}.sim-message-featured .sim-role{font-size:14px;padding:5px 9px}.sim-message-featured .sim-message-text{font-size:16px;line-height:1.5}.sim-message-featured .sim-arrow{font-size:21px}
+.sim-timeline{padding:12px 14px;gap:7px}.sim-stream-header{gap:5px}.sim-stream-header select{max-width:140px}.sim-timeline>p{font-size:12px}.sim-message-list{flex:1}
+.sim-footer{padding:10px 14px;gap:7px}.sim-footer>div{flex:1 1 100%}.sim-footer p{font-size:11px;line-height:1.4}.sim-footer button{width:100%;padding:8px 12px}.sim-review{gap:4px}.sim-review button{padding:6px 8px}
+body.sim-monitor-visible .title-row{flex-wrap:wrap;align-items:flex-start}body.sim-monitor-visible .page{padding-inline:clamp(14px,2vw,30px)}
+@media(max-width:1600px){body.sim-monitor-visible .detail-grid{grid-template-columns:minmax(0,1fr)}body.sim-monitor-visible .stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.sim-monitor-visible .attention .load{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:761px) and (max-width:1150px){body.sim-monitor-visible .shell{display:block}body.sim-monitor-visible .shell>aside{height:auto;position:static;overflow:visible;padding:12px 14px 8px;border-right:0;border-bottom:1px solid var(--line)}body.sim-monitor-visible .shell>aside .brand{padding:0 0 8px}body.sim-monitor-visible .shell>aside nav{display:flex;flex-wrap:wrap;gap:2px}body.sim-monitor-visible .shell>aside .navcap{display:none}body.sim-monitor-visible .shell>aside nav a{padding:5px 7px;font-size:12px;white-space:nowrap}}
+@media(max-width:760px){body.sim-monitor-visible .shell{margin-right:0;padding-bottom:52vh}body.sim-monitor-visible #toast{right:10px;bottom:calc(52vh + 10px)}#simulation-monitor{inset:auto 0 0 auto;width:100%;height:52vh;height:52dvh;border-left:0;border-top:1px solid #55756c;grid-template-rows:auto auto minmax(0,1fr) auto}.sim-header{padding:8px 12px}.sim-header h2{font-size:18px;margin:0}.sim-header p{display:none}.sim-summary{padding:5px 12px;gap:5px 10px}.sim-status{flex-basis:auto}.sim-main{display:block;overflow-y:auto}.sim-feature{max-height:none;padding:9px 12px}.sim-timeline{padding:9px 12px}.sim-message-list{max-height:35vh}.sim-footer{padding:6px 12px;flex-wrap:nowrap}.sim-footer>div{flex:1}.sim-footer button{width:auto;min-width:0;flex:none}.sim-footer p:not(:first-child):not(.error){display:none}.sim-message-featured .sim-message-text{font-size:14px}}
+
+/* Agent-specific message direction controls. */
+.sim-stream-header{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.sim-timeline-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.sim-timeline-filters label{display:grid;gap:3px;min-width:0;color:#b4c9c5;font-size:11px}
+.sim-timeline-filters select{width:100%;max-width:none!important;min-width:0;padding:7px 8px;font-size:12px}
+.sim-timeline-filters select:disabled{opacity:.6;cursor:default}
+
+/* Small session-wide sent-message volume chart. */
+.sim-volume{flex:1 1 100%;min-width:0;padding-top:5px;border-top:1px solid #304842}
+.sim-volume-header{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px}
+.sim-volume-header h3{font-size:12px;font-weight:650;margin:0}
+.sim-volume-header small{font-size:10px;color:#9ebbb3}
+.sim-volume-bars{display:grid;gap:1px}
+.sim-volume-row{display:grid;grid-template-columns:76px minmax(0,1fr) 36px;align-items:center;text-align:left;gap:7px;padding:1px 2px;border:0;border-radius:4px;background:transparent;color:#c7dcd5;font:11px/1.25 'Segoe UI',sans-serif;cursor:pointer}
+.sim-volume-row:hover,.sim-volume-row:focus-visible{background:#213b35;outline:1px solid #4d776a}
+.sim-volume-count{text-align:right;color:#eef8f4;font:600 11px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.sim-volume-track{display:block;height:5px;background:#2d4441;border-radius:4px;overflow:hidden}
+.sim-volume-fill{display:block;height:100%;border-radius:4px;background:#7af6bd}
+.sim-volume-retailer{background:#9bbdff}.sim-volume-coordinator{background:#7af6bd}.sim-volume-supplier{background:#e2b5fa}.sim-volume-factory{background:#f1c28c}.sim-volume-warehouse{background:#85e2e6}
+
+/* Stacked communication volume: outgoing and incoming share the same scale. */
+.sim-volume-row,.sim-volume-columns{display:grid;grid-template-columns:76px minmax(24px,1fr) 31px 31px 38px;align-items:center;gap:5px;width:100%}
+.sim-volume-columns{padding:0 2px 2px;color:#aec6c0;font-size:10px;text-align:right}
+.sim-volume-track{display:flex;align-items:stretch;height:7px}
+.sim-volume-fill{flex-shrink:0;border-radius:0}
+.sim-volume-sent{background:#7af6bd}.sim-volume-received{background:#8ab8ff}
+.sim-volume-number{text-align:right;font:11px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.sim-volume-sent-number{color:#8af4c3}.sim-volume-received-number{color:#a9caff}
